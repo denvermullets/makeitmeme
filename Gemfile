@@ -4,7 +4,7 @@ gem "active_storage_db"
 gem "bootsnap", require: false
 gem "image_processing", "~> 2.2.0"
 gem "importmap-rails"
-gem "pg", "~> 1.7.0"
+gem "pg", "~> 1.7.1"
 gem "propshaft"
 gem "puma", ">= 8.1.2"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
