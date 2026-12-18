@@ -76,6 +76,15 @@ class StandingsScreenTest < ActionDispatch::IntegrationTest
     @sessions['Ada'].assert_select '[data-meme-badge]', 0
   end
 
+  test 'the Standings show above the Round results' do
+    round = @room.current_game.rounds.find_by!(number: 1)
+    submit_memes_for_round(round, 'Ada' => 3, 'Bob' => 1, 'Cy' => 0)
+
+    @sessions['Ada'].get room_path(@room.code)
+
+    @sessions['Ada'].assert_select '#standings > section ~ #round_results li', 3
+  end
+
   private
 
   def submit_memes_for_round(round, points_by_nickname)
