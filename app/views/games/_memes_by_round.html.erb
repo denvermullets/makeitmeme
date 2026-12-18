@@ -4,7 +4,7 @@
   <% memes_by_round.each do |entry| %>
     <% round = entry.round %>
     <section data-round="<%= round.number %>" class="section">
-      <h3 class="eyebrow eyebrow-spot">Round <%= round.number %></h3>
+      <h3 class="heading">Round <%= round.number %></h3>
       <ul>
         <% entry.memes.each do |meme| %>
           <% maker = meme.game_player %>

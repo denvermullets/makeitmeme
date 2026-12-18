@@ -93,7 +93,7 @@ class FullGameTest < ApplicationSystemTestCase
   def caption_and_submit(text)
     assert_selector '.meme-editor-body'
     fill_in 'Caption for box 1', with: text
-    click_button 'Submit Meme'
+    click_button 'Submit meme'
     assert_selector '.meme-submitted', text: 'Meme submitted', visible: :visible
   end
 

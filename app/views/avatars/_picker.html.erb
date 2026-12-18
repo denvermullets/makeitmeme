@@ -19,7 +19,7 @@
       </button>
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-      <%= f.label :nickname, 'Your stage name', for: local_assigns[:nickname_id] || 'nickname', class: 'eyebrow' %>
+      <%= f.label :nickname, 'Your name', for: local_assigns[:nickname_id] || 'nickname', class: 'label label-muted' %>
       <%= f.text_field :nickname, id: local_assigns[:nickname_id] || 'nickname', value: nickname,
                                   maxlength: Player::NICKNAME_MAX, required: true, autofocus: local_assigns[:autofocus],
                                   autocomplete: 'nickname', placeholder: 'Nickname', class: 'stage-name-input' %>

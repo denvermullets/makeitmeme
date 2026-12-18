@@ -1,8 +1,8 @@
 <%# Shown to a Spectator (arrived mid-Game) during Captioning and voting: they sit out until the next Game. %>
 <div id="spectator">
   <section class="section">
-    <p class="eyebrow eyebrow-spot">Watching from the wings</p>
-    <h2 class="display display-md mt-1.5">You're in for the next Game</h2>
+    <span class="chip">Watching from the wings</span>
+    <h2 class="display display-md mt-3">You're in for the next Game</h2>
     <p class="mt-2 text-muted">A Game is under way. You'll be dealt in when the Host plays again.</p>
   </section>
   <% if room.vote? && room.current_meme %>

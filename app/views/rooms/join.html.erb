@@ -1,13 +1,13 @@
 <%# Reached through a shared Room link: the code comes from the URL, so only a nickname and a look are asked for. %>
-<main class="page">
+<main class="page home">
   <%= render 'rooms/marquee' %>
 
-  <%= form_with url: joins_path, class: 'mt-7 flex flex-col' do |f| %>
+  <%= form_with url: joins_path, class: 'home-card mt-7 flex flex-col' do |f| %>
     <%= f.hidden_field :code, value: current_room.code %>
     <%= render 'avatars/picker', f:, avatar: @avatar, nickname: @nickname, autofocus: true %>
 
     <div class="section flex flex-col gap-2.5">
-      <p class="eyebrow">Joining room</p>
+      <p class="label label-muted">Joining room</p>
       <p class="code-input" data-room-code><%= current_room.code %></p>
       <%= render 'rooms/form_errors', errors: @errors %>
       <%= f.submit 'Join the show', class: 'btn-primary mt-1.5' %>

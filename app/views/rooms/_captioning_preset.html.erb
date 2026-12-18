@@ -1,6 +1,6 @@
 <%# How long Captioning lasts. The Host gets three choices; everyone else sees the current one. %>
 <section id="captioning_preset" class="section" data-preset="<%= room.captioning_preset %>">
-  <h2 class="eyebrow">Caption timer</h2>
+  <h2 class="label">Caption timer</h2>
   <div class="segmented">
     <% Room::CaptioningPreset::SECONDS.each do |preset, seconds| %>
       <% current = room.captioning_preset == preset %>

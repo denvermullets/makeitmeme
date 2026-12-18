@@ -1,10 +1,10 @@
 <%# The Room's shareable link: opening it asks only for a nickname, then joins. share_controller.js makes the path
     absolute; the Invite button opens the share sheet where there is one, else copies the link. %>
 <% path = room_path(room.code) %>
-<div id="invite_link" class="flex shrink-0 flex-col items-end gap-1 pb-1" data-controller="share"
+<div id="invite_link" class="relative flex shrink-0 items-center" data-controller="share"
      data-share-url-value="<%= path %>" data-share-title-value="Join my Friday Games room">
   <button type="button" data-action="share#share" data-share-target="button"
-          class="inline-flex items-center gap-2 !rounded-full !px-4 !py-2" aria-label="Invite: share or copy the Room link">
+          class="inline-flex h-10 items-center gap-2 !rounded-full !px-4 !py-0" aria-label="Invite: share or copy the Room link">
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
@@ -12,5 +12,5 @@
     Invite
   </button>
   <a href="<%= path %>" data-share-target="link" class="sr-only"><%= path %></a>
-  <span data-share-target="status" role="status" class="text-xs text-muted"></span>
+  <span data-share-target="status" role="status" class="absolute right-0 top-full mt-1 whitespace-nowrap text-xs text-muted"></span>
 </div>

@@ -1,1 +1,2 @@
-<span id="away_<%= dom_id(player) %>" class="away-marker"><%= 'Away' if player.away? %></span>
+<%# Ready or Away, as a colored dot and the word. Re-sent alone when the Player comes or goes. %>
+<span id="away_<%= dom_id(player) %>" class="status" <%= 'data-away' if player.away? %>><%= player.away? ? 'Away' : 'Ready' %></span>

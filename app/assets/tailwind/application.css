@@ -15,7 +15,7 @@
   --color-muted: #a09daa;    /* secondary text */
   --color-accent: #ff2e7e;   /* hot pink: primary actions, focus, selection */
   --color-on-accent: #0a0a0d;/* text on accent */
-  --color-spot: #ffe14d;     /* yellow: eyebrows, links, Buddy, the second color */
+  --color-spot: #ffe14d;     /* yellow: links, Buddy, chips, the second color */
   --color-on-spot: #0a0a0d;  /* text on spot */
   --color-danger: #ff5a4e;   /* errors, Away, penalties */
 
@@ -107,17 +107,34 @@
     font-weight: 500;
   }
 
-  /* Small uppercase label over a section ("ROOM CODE", "TONIGHT'S CAST"). The spot variant is the yellow eyebrow
-     over a headline. */
-  .eyebrow {
-    color: var(--color-muted);
-    font-size: .75rem;
-    line-height: 1rem;
-    font-weight: 600;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-  }
-  .eyebrow-spot { color: var(--color-spot); }
+  /* A section's or a field's label: plain sentence case, never small caps. */
+  .label { display: block; color: var(--color-fg); font-size: 1rem; line-height: 1.375rem; font-weight: 600; }
+  .label-muted { color: #c9c6d1; font-size: .875rem; line-height: 1.25rem; }
+  .heading { color: var(--color-fg); font-size: 1.25rem; line-height: 1.625rem; font-weight: 700; }
+
+  /* Small rounded tags: Round 1 of 3, Host, You, You're hosting, Live. */
+  .chip { display: inline-flex; align-items: center; gap: .5rem; height: 1.875rem; padding-inline: .75rem; border: 1px solid #3a3a45;
+          border-radius: 999px; background-color: var(--color-raised); color: var(--color-fg); font-size: .8125rem; line-height: 1;
+          font-weight: 600; white-space: nowrap; }
+  .chip-sm { height: 1.5rem; padding-inline: .625rem; font-size: .75rem; font-weight: 700; }
+  .chip-spot { border-color: var(--color-spot); background-color: var(--color-spot); color: var(--color-on-spot); }
+  .chip-spot-outline { border-color: var(--color-spot); background: none; color: var(--color-spot); }
+  .chip-accent-outline { border-color: var(--color-accent); background: none; color: var(--color-accent); }
+  .chip-dot { width: .625rem; height: .625rem; border-radius: 50%; background-color: var(--color-accent);
+              box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 20%, transparent); }
+
+  /* Ready / Away: a colored dot and the word. */
+  .status { display: inline-flex; align-items: center; gap: .375rem; color: var(--color-muted); font-size: .8125rem; font-weight: 500; }
+  .status::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background-color: #7be07a; }
+  .status[data-away] { color: var(--color-danger); }
+  .status[data-away]::before { background-color: var(--color-danger); }
+
+  /* Meme 3 of 5 as steps. */
+  .steps { display: inline-flex; align-items: center; gap: .625rem; color: var(--color-muted); font-size: .8125rem; font-weight: 500; }
+  .steps-bar { display: inline-flex; gap: .25rem; }
+  .steps-bar > i { width: 1.125rem; height: .375rem; border-radius: 3px; background-color: var(--color-line); }
+  .steps-bar > i[data-done] { background-color: #6e6b78; }
+  .steps-bar > i[data-current] { background-color: var(--color-fg); }
 
   /* Anton headlines. */
   .display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: .95; letter-spacing: -.01em; }
@@ -128,7 +145,7 @@
   .page { width: 100%; max-width: 28rem; margin-inline: auto; padding: 1.75rem 1.25rem 2rem; }
   .page-wide { max-width: 42rem; }
   .section { margin-top: 1.5rem; }
-  .section > .eyebrow:first-child { display: block; margin-bottom: .625rem; }
+  .section > .label:first-child, .section > .heading:first-child { margin-bottom: .625rem; }
 
   /* Errors under a form. */
   .form-errors { margin-top: .75rem; padding: .625rem .875rem; border-radius: 12px; color: var(--color-danger);
@@ -232,10 +249,13 @@
   .cast-card {
     position: relative;
     display: flex;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    gap: .75rem;
+    gap: .5rem;
     min-width: 0;
-    padding: .875rem .75rem;
+    padding: 1.75rem .625rem .875rem;
+    text-align: center;
     border: 1px solid transparent;
     border-radius: 14px;
     background-color: var(--color-raised);
@@ -243,19 +263,19 @@
   .cast-card[data-you] { border-color: var(--color-accent); }
   .cast-card-empty { justify-content: center; border: 1px dashed var(--color-line); background: none; color: var(--color-faint); font-size: .875rem; font-weight: 500; }
   .cast-name { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.5rem; text-transform: uppercase; overflow-wrap: anywhere; }
-  .cast-status { display: flex; flex-wrap: wrap; gap: .25rem; font-size: .6875rem; line-height: 1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); }
-  .cast-status [data-host-label], .cast-status [data-you-label] { color: var(--color-spot); }
-  .cast-status:has(.away-marker:not(:empty)) [data-ready-label] { display: none; }
-  .away-marker { color: var(--color-danger); }
+  .cast-status { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-top: .25rem; }
   /* A Player who just joined (only the broadcast card): a brief pink flash and a "Just joined" tag, so everyone
      notices them arrive. Cards rendered with the page or a resync do not get the class. */
   .cast-card.player-joined { animation: player-joined-flash 2.5s ease-out; }
-  .cast-joined { color: var(--color-accent); animation: player-joined-tag 4s ease-out forwards; }
+  .cast-joined { animation: player-joined-tag 4s ease-out forwards; }
   @keyframes player-joined-flash {
     from { border-color: var(--color-accent); background-color: color-mix(in srgb, var(--color-accent) 25%, var(--color-raised)); }
   }
   @keyframes player-joined-tag { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
   .cast-kick, button.cast-kick { position: absolute; top: .375rem; right: .375rem; padding: .125rem .5rem; font-size: .75rem; border-radius: 999px; }
+  .cast-card .cast-status { justify-content: center; }
+  .cast-card > [id^="kick_"], .cast-card > [id^="kick_"] form { display: contents; }
+  .cast-card .cast-joined { position: absolute; top: .375rem; left: .375rem; }
 
   /* Segmented control (Caption timer). */
   .segmented { display: flex; gap: .25rem; padding: .25rem; border-radius: 14px; background-color: var(--color-raised); }
@@ -290,36 +310,64 @@
   }
   .pill[data-on=true], button.pill[aria-pressed=true] { border-color: var(--color-accent); background-color: var(--color-accent); color: var(--color-on-accent); }
   button.pill[aria-pressed=true] { color: var(--color-on-accent); }
+  .pill { padding-right: .5rem; }
+  .pill-count { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding-inline: .4375rem; border-radius: 999px;
+                background-color: var(--color-track); color: var(--color-muted); font-size: .75rem; font-weight: 700; }
+  .pill[data-on=true] .pill-count, button.pill[aria-pressed=true] .pill-count { background-color: rgb(10 10 13 / .22); color: var(--color-on-accent); }
 
-  /* Timed screen header: eyebrow, Anton headline and the countdown in pink, then the bar. */
+  /* Timed screen header: chips, Anton headline and the countdown in pink, then the bar. */
   .phase-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: .375rem; }
   .phase-timer { font-family: var(--font-display); font-size: 2.5rem; line-height: 1; color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .phase-bar { height: .375rem; margin-top: .875rem; border-radius: 999px; background-color: var(--color-track); overflow: hidden; }
   .phase-bar > div { height: 100%; background-color: var(--color-accent); }
 
-  /* Vote buttons: a 2x2 grid of big tiles. Up is pink, the Buddy (or Redux) is yellow. */
-  .vote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+  /* Vote buttons: Up / Meh / Down as one row of equal tiles (Meh a touch quieter), and the Buddy (or Redux) alone in
+     yellow underneath, with its count in a black circle. Keys 1 / 2 / 3 / B (vote_keys_controller.js). */
+  .vote-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
   .vote-tile, button.vote-tile {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    min-height: 5.25rem;
-    padding: .75rem 1rem;
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
-    background-color: var(--color-raised);
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 7rem;
+    padding: .75rem;
+    border: 1px solid #3a3a45;
+    border-radius: 18px;
+    background-color: #1c1c23;
     color: var(--color-fg);
+  }
+  .vote-tile-label { font-family: var(--font-display); font-size: 2rem; line-height: 2.25rem; text-transform: uppercase; }
+  .vote-tile svg { width: 2rem; height: 2rem; }
+  button.vote-tile[value=meh] { border-color: var(--color-line); background-color: #131318; color: var(--color-muted); }
+  .vote-key { position: absolute; top: .625rem; right: .625rem; display: none; place-items: center; width: 1.375rem; height: 1.375rem;
+              border: 1px solid #3a3a45; border-radius: 6px; color: #6e6b78; font-size: .75rem; font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .vote-key { display: grid; } }
+  .vote-buddy, button.vote-buddy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 5.25rem;
+    margin-top: .75rem;
+    padding: .75rem 1rem .75rem 1.75rem;
+    border: 0;
+    border-radius: 18px;
+    background-color: var(--color-spot);
+    color: var(--color-on-spot);
     text-align: left;
   }
-  .vote-tile-label { font-family: var(--font-display); font-size: 1.875rem; line-height: 2.125rem; text-transform: uppercase; }
-  .vote-tile-hint { font-size: .8125rem; font-weight: 500; color: var(--color-muted); }
-  button.vote-tile[value=up] { border-color: var(--color-accent); background-color: var(--color-accent); color: var(--color-on-accent); }
-  button.vote-tile[value=buddy], button.vote-tile[value=redux] { border-color: var(--color-spot); background-color: var(--color-spot); color: var(--color-on-spot); }
-  button.vote-tile[value=up] .vote-tile-hint, button.vote-tile[value=buddy] .vote-tile-hint, button.vote-tile[value=redux] .vote-tile-hint { color: inherit; opacity: .8; }
-  button.vote-tile:disabled { opacity: .3; }
-  button.vote-tile[aria-pressed=true] { opacity: 1; outline: 3px solid var(--color-fg); outline-offset: 2px; color: inherit; }
-  button.vote-tile[value=meh][aria-pressed=true], button.vote-tile[value=down][aria-pressed=true] { border-color: var(--color-fg); color: var(--color-fg); }
+  .vote-buddy .vote-tile-label { font-size: 2.25rem; line-height: 2.5rem; }
+  .vote-count { display: grid; place-items: center; flex-shrink: 0; min-width: 3.5rem; height: 3.5rem; padding-inline: .5rem; border-radius: 999px;
+                background-color: var(--color-surface); color: var(--color-spot); font-family: var(--font-display); font-size: 1.5rem; }
+  button.vote-tile:disabled, button.vote-buddy:disabled { opacity: .3; }
+  button.vote-tile[aria-pressed=true], button.vote-buddy[aria-pressed=true] { opacity: 1; outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  button.vote-tile[aria-pressed=true] { color: var(--color-fg); }
+
+  /* Who has voted / submitted: a row of avatars, faded until they are in. */
+  .who-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--color-muted); font-size: .9375rem; }
+  .who-row .avatars { display: flex; flex-wrap: wrap; gap: .375rem; }
 
   /* A Meme with its maker (Round results, Memes tab). */
   .maker { display: flex; align-items: center; gap: .625rem; min-width: 0; }
@@ -328,7 +376,7 @@
   .result-points { font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--color-accent); margin-left: auto; white-space: nowrap; }
   .result-points[data-negative] { color: var(--color-danger); }
   .result-counts { display: flex; flex-wrap: wrap; gap: .375rem .875rem; margin-top: .5rem; color: var(--color-muted); font-size: .875rem; }
-  .badge-spot { padding: .125rem .5rem; border-radius: 999px; background-color: var(--color-spot); color: var(--color-on-spot); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .badge-spot { padding: .125rem .625rem; border-radius: 999px; background-color: var(--color-spot); color: var(--color-on-spot); font-size: .75rem; font-weight: 700; white-space: nowrap; }
 
   /* A finished Meme on screen: as big as the column allows, never taller than most of the viewport, framed like a
      screen on the stage. */
@@ -356,10 +404,8 @@
     padding: .5rem .625rem;
     background-color: var(--color-track);
     color: var(--color-muted);
-    font-size: .6875rem;
+    font-size: .8125rem;
     font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
     text-align: center;
     white-space: nowrap;
   }
@@ -371,7 +417,8 @@
   .score-place { width: 2.5rem; font-family: var(--font-display); font-size: 1.5rem; }
   .score-who { display: flex; align-items: center; gap: .625rem; }
   .score-name { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.375rem; text-transform: uppercase; overflow-wrap: anywhere; }
-  .score-name .away-marker { margin-left: .375rem; font-family: var(--font-sans); font-size: .6875rem; font-weight: 700; letter-spacing: .12em; }
+  .score-name .status { margin-left: .5rem; font-family: var(--font-sans); text-transform: none; vertical-align: middle; }
+  .score-name .status:not([data-away]) { display: none; }
   .score-total { font-family: var(--font-display); font-size: 1.5rem; white-space: nowrap; }
   .score-round { color: var(--color-muted); white-space: nowrap; }
   .score-notes { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin-top: .25rem; font-size: .75rem; }
@@ -383,5 +430,73 @@
     color: var(--color-on-spot);
     font-weight: 700;
     white-space: nowrap;
+  }
+
+  /* ---- App shell: a top bar and a wide two-column stage on desktop; one column on phones. ---- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4rem; padding-inline: 1.25rem;
+            border-bottom: 1px solid var(--color-line); }
+  .wordmark { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; text-transform: uppercase; color: var(--color-fg); text-decoration: none; }
+  .wordmark span { color: var(--color-accent); }
+  .room-chip { display: inline-flex; align-items: center; gap: .625rem; height: 2.5rem; padding-left: .875rem; padding-right: .375rem;
+               border: 1px solid var(--color-line); border-radius: 999px; color: var(--color-muted); font-size: .875rem; font-weight: 500; }
+  .room-chip [data-room-code] { display: inline-flex; align-items: center; height: 1.875rem; padding-inline: .625rem; border-radius: 999px;
+                                background-color: var(--color-track); color: var(--color-fg); font-family: var(--font-display);
+                                font-size: 1.125rem; letter-spacing: .08em; }
+  .stage { width: 100%; max-width: 28rem; margin-inline: auto; padding: 1.25rem 1.25rem 2rem; }
+
+  /* The big code in the lobby. */
+  .room-hero-code { font-family: var(--font-display); font-size: clamp(4.5rem, 22vw, 8.25rem); line-height: .95; letter-spacing: .02em; color: var(--color-fg); }
+
+  /* Lobby: the cast and the host's settings. */
+  .lobby-side { margin-top: 1.5rem; }
+
+  /* Caption editor: header, stage and nav on the left, fields and submit on the right (on desktop). */
+  .caption-side { margin-top: 1.25rem; }
+
+  @media (width >= 64rem) {
+    .topbar { height: 4.75rem; padding-inline: 3rem; }
+    .wordmark { font-size: 1.75rem; }
+    .stage { max-width: 90rem; padding: 2.25rem 3rem 3rem; }
+
+    .home { display: grid; grid-template-columns: minmax(0, 1fr) 29.5rem; align-items: center; align-content: center;
+            column-gap: 6rem; row-gap: 1.5rem; max-width: 90rem; min-height: 100dvh; padding: 3rem 6rem; }
+    .home .display-xl { font-size: 10.5rem; line-height: .92; }
+    .home-card { margin-top: 0; padding: 2rem; border: 1px solid var(--color-line); border-radius: 24px; background-color: #111116; }
+    .home > p:last-child { grid-column: 2; margin-top: 0; }
+
+    .lobby { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 4rem; align-items: start; }
+    .lobby-side { position: sticky; top: 1.5rem; margin-top: 0; padding: 1.75rem; border: 1px solid var(--color-line); border-radius: 20px;
+                  background-color: #111116; }
+    .lobby-side > .section:first-child { margin-top: 0; }
+    .cast { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .875rem; }
+    .cast-card { gap: .75rem; min-height: 12.25rem; padding: 1.25rem .75rem; text-align: center; border-width: 2px; }
+    .cast-card .avatar { width: 4.75rem; height: 4.75rem; }
+    .cast-card .cast-name { font-size: 1.625rem; line-height: 1.875rem; }
+
+    /* Vote, captioning and spectating: the picture on the left, the controls in a 440px column on the right. */
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) 27.5rem; grid-template-rows: auto 1fr; column-gap: 3.5rem;
+             grid-template-areas: "main head" "main side"; align-items: start; }
+    .split-head { grid-area: head; }
+    .split-main { grid-area: main; }
+    .split-side { grid-area: side; align-self: stretch; display: flex; flex-direction: column; }
+    .split .split-main.meme-image, .split .split-main .meme-image { margin-top: 0; max-height: calc(100dvh - 10rem); }
+    .split-side .push-down { margin-top: auto; padding-top: 2rem; }
+    .split .section:first-child { margin-top: 0; }
+
+    /* The caption editor's own wrappers step aside so their parts land in the split grid. */
+    .split #hand, .split .meme-editor, .split .meme-editor-body { display: contents; }
+    .split .meme-editor-main, .split .meme-submitted, .split .meme-editor-loading { grid-area: main; }
+    .split .meme-editor-side { grid-area: side; display: flex; flex-direction: column; margin-top: 0; }
+    .split .meme-editor { max-width: none; }
+
+    /* Round results: the Standings on the right, the Memes in two columns on the left. */
+    .results { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; grid-template-areas: "memes standings"; gap: 3.5rem;
+               align-items: start; margin-top: 1.5rem; }
+    .results > #round_results { grid-area: memes; }
+    .results-standings { grid-area: standings; position: sticky; top: 1.5rem; }
+    .results-standings.section { margin-top: 0; }
+    #round_results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+    .result-card .meme-image { max-height: 22rem; }
+    .scoreboard-wrap { max-width: 56rem; margin-inline: auto; }
   }
 }

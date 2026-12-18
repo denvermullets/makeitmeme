@@ -1,24 +1,35 @@
-<div id="waiting">
-  <section class="section">
-    <div class="mb-2.5 flex items-baseline justify-between">
-      <h2 class="eyebrow">Tonight's cast</h2>
-      <span class="text-xs text-muted">Up to <%= Room::MAX_PLAYERS %></span>
-    </div>
-    <ul id="players" class="cast">
-      <%= render partial: 'players/player', collection: room.players.includes(:room).order(:joined_at, :id),
-                        locals: { viewer: player } %>
-    </ul>
-  </section>
+<div id="waiting" class="lobby">
+  <div class="min-w-0">
+    <section>
+      <p class="label label-muted !text-base">Room code</p>
+      <p class="room-hero-code mt-1"><%= room.code %></p>
+      <p class="mt-2 text-muted">Friends join with this code, or send them the Invite link.</p>
+    </section>
 
-  <%= render 'rooms/captioning_preset', room:, player: %>
-  <%= render 'rooms/pack_list', room:, player: %>
-
-  <%= render 'rooms/form_errors', errors: %>
-
-  <%= render 'rooms/start_gate', room:, player: %>
-
-  <div class="mt-5 flex items-center justify-between gap-3">
-    <%= link_to 'Upload a Template', upload_path(code: room.code), class: 'font-semibold' %>
-    <%= button_to 'Leave Room', leave_room_path(room.code), class: 'btn-quiet' %>
+    <section class="section !mt-9">
+      <div class="mb-3.5 flex items-baseline justify-between">
+        <h2 class="heading">Tonight's cast</h2>
+        <span class="text-[.9375rem] text-muted">Up to <%= Room::MAX_PLAYERS %> players</span>
+      </div>
+      <ul id="players" class="cast">
+        <%= render partial: 'players/player', collection: room.players.includes(:room).order(:joined_at, :id),
+                          locals: { viewer: player } %>
+      </ul>
+    </section>
   </div>
+
+  <aside class="lobby-side">
+    <h2 class="display hidden text-[1.875rem] lg:block">Show settings</h2>
+    <%= render 'rooms/captioning_preset', room:, player: %>
+    <%= render 'rooms/pack_list', room:, player: %>
+
+    <%= render 'rooms/form_errors', errors: %>
+
+    <%= render 'rooms/start_gate', room:, player: %>
+
+    <div class="mt-4 flex items-center justify-between gap-3">
+      <%= link_to 'Upload a Template', upload_path(code: room.code), class: 'text-sm font-semibold' %>
+      <%= button_to 'Leave Room', leave_room_path(room.code), class: 'btn-quiet text-sm' %>
+    </div>
+  </aside>
 </div>
