@@ -25,20 +25,19 @@
   /* Browsers without View Transitions: the new screen fades up. */
   .screen-enter { animation: 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both screen-in; }
 
-  /* Round results: each Meme card, then the Standings rows, comes in one after another. */
-  #round_results .result-card,
-  #standings .score-table tbody tr {
+  /* Round results: the Standings rows come in one after another, then each Meme card. */
+  #standings .score-table tbody tr,
+  #round_results .result-card {
     animation: 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both rise-in;
   }
-  #round_results .result-card:nth-child(2) { animation-delay: 120ms; }
-  #round_results .result-card:nth-child(3) { animation-delay: 240ms; }
-  #round_results .result-card:nth-child(4) { animation-delay: 360ms; }
-  #round_results .result-card:nth-child(5) { animation-delay: 480ms; }
-  #round_results .result-card:nth-child(n + 6) { animation-delay: 600ms; }
-  #standings .score-table tbody tr { animation-delay: 500ms; }
-  #standings .score-table tbody tr:nth-child(2) { animation-delay: 580ms; }
-  #standings .score-table tbody tr:nth-child(3) { animation-delay: 660ms; }
-  #standings .score-table tbody tr:nth-child(n + 4) { animation-delay: 740ms; }
+  #standings .score-table tbody tr:nth-child(2) { animation-delay: 80ms; }
+  #standings .score-table tbody tr:nth-child(3) { animation-delay: 160ms; }
+  #standings .score-table tbody tr:nth-child(n + 4) { animation-delay: 240ms; }
+  #round_results .result-card { animation-delay: 300ms; }
+  #round_results .result-card:nth-child(2) { animation-delay: 420ms; }
+  #round_results .result-card:nth-child(3) { animation-delay: 540ms; }
+  #round_results .result-card:nth-child(4) { animation-delay: 660ms; }
+  #round_results .result-card:nth-child(n + 5) { animation-delay: 780ms; }
 
   /* Scoreboard: each place pops in as the synced reveal shows it (the row stops being hidden). */
   #scoreboard [data-reveal-target="row"]:not([hidden]) { animation: 480ms cubic-bezier(0.3, 1.4, 0.5, 1) both pop-in; }
