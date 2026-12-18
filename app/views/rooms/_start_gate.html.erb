@@ -1,11 +1,13 @@
 <%# The Host's Start button and its gate reason, or the waiting note for everyone else. Broadcast when Packs change. %>
-<div id="start_gate">
+<div id="start_gate" class="mt-8">
   <% if player && room.host?(player) %>
     <% gate_reason = room.present_players_gate_reason || (Room::START_GATE_REASON unless room.enough_dealable_templates?) %>
     <% gate_open = gate_reason.nil? %>
-    <%= button_to 'Start', start_room_path(room.code), class: 'btn-primary w-full mt-4', disabled: !gate_open %>
-    <% unless gate_open %><p id="start-gate-reason" class="mt-2"><%= gate_reason %></p><% end %>
+    <%= button_to 'Start the show', start_room_path(room.code), class: 'btn-primary w-full', disabled: !gate_open %>
+    <% unless gate_open %><p id="start-gate-reason" class="mt-2 text-center text-sm text-muted"><%= gate_reason %></p><% end %>
   <% elsif player %>
-    <p class="mt-4">You are <%= player.nickname %>. Waiting for the Host to start.</p>
+    <p class="rounded-[14px] border border-dashed border-line px-4 py-4 text-center text-muted">
+      You're <strong class="text-fg"><%= player.nickname %></strong>. Waiting for the Host to start the show.
+    </p>
   <% end %>
 </div>
