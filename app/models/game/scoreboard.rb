@@ -4,8 +4,8 @@
 class Game::Scoreboard
   # round_points: [[round_number, points or nil], ...] in Round order; nil means no Meme that Round (not 0).
   # missed_votes / unused_buddies: the penalties already taken off the total (GamePlayer).
-  Row = Struct.new(:game_player_id, :place, :nickname, :total, :buddies_received, :memes_of_the_round, :round_points,
-                   :missed_votes, :unused_buddies, keyword_init: true)
+  Row = Struct.new(:game_player_id, :place, :nickname, :avatar, :total, :buddies_received, :memes_of_the_round,
+                   :round_points, :missed_votes, :unused_buddies, keyword_init: true)
 
   # One Meme's cached numbers, plucked once and reused for Buddies, honours and per-Round points.
   # buddy_count here counts Meme Buddy Redux too: both are Buddies the Meme received.
@@ -38,8 +38,9 @@ class Game::Scoreboard
 
   def row_for(placing, buddies:, honours:, points:, numbers:)
     seat = placing.game_player
-    Row.new(game_player_id: seat.id, place: placing.place, nickname: seat.nickname, total: seat.total,
-            buddies_received: buddies.fetch(seat.id, 0), memes_of_the_round: honours.fetch(seat.id, 0),
+    Row.new(game_player_id: seat.id, place: placing.place, nickname: seat.nickname, avatar: seat.avatar,
+            total: seat.total, buddies_received: buddies.fetch(seat.id, 0),
+            memes_of_the_round: honours.fetch(seat.id, 0),
             round_points: numbers.map { |n| [n, points[[seat.id, n]]] }, missed_votes: seat.missed_votes,
             unused_buddies: seat.unused_buddies)
   end

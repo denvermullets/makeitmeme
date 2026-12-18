@@ -91,7 +91,7 @@ class RoomHostHandoffTest < ActiveSupport::TestCase
     html = capture_turbo_stream_broadcasts([@room, cy]).map(&:to_html).join
     assert_includes html, 'Kick'
     assert_includes html, 'start_gate'
-    assert_includes html, '(Host)'
+    assert_includes html, 'data-host-label'
   end
 
   test 'hand_off_host! for Leave falls back to Away Players, then to no Host' do

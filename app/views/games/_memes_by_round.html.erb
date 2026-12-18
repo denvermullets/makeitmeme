@@ -3,18 +3,22 @@
 <div id="memes_by_round">
   <% memes_by_round.each do |entry| %>
     <% round = entry.round %>
-    <section data-round="<%= round.number %>">
-      <h3 class="mt-2 font-bold">Round <%= round.number %></h3>
+    <section data-round="<%= round.number %>" class="section">
+      <h3 class="eyebrow eyebrow-spot">Round <%= round.number %></h3>
       <ul>
         <% entry.memes.each do |meme| %>
-          <li data-nickname="<%= meme.game_player.nickname %>" data-meme-id="<%= meme.id %>">
+          <% maker = meme.game_player %>
+          <li class="result-card" data-nickname="<%= maker.nickname %>" data-meme-id="<%= meme.id %>">
+            <div class="maker mb-2.5">
+              <%= avatar_svg maker.avatar, size: 36, label: "#{maker.nickname}'s avatar" %>
+              <span class="maker-name"><%= maker.nickname %></span>
+              <% if entry.memes_of_the_round.include?(meme) %><span data-meme-badge class="badge-spot">Meme of the Round</span><% end %>
+              <span data-meme-points class="result-points"><%= meme.points %></span>
+            </div>
             <% if meme.image.attached? %>
-              <%= image_tag rails_storage_proxy_path(meme.image), alt: "Meme by #{meme.game_player.nickname}", class: 'meme-image mt-2' %>
+              <%= image_tag rails_storage_proxy_path(meme.image), alt: "Meme by #{maker.nickname}", class: 'meme-image' %>
               <%= render 'games/save_link', meme:, filename: meme_download_name(round, meme) %>
             <% end %>
-            <span><%= meme.game_player.nickname %></span>
-            <span data-meme-points><%= meme.points %></span>
-            <% if entry.memes_of_the_round.include?(meme) %><span data-meme-badge>Meme of the Round</span><% end %>
           </li>
         <% end %>
       </ul>

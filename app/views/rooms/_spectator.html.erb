@@ -1,10 +1,13 @@
 <%# Shown to a Spectator (arrived mid-Game) during Captioning and voting: they sit out until the next Game. %>
 <div id="spectator">
-  <h2 class="mt-4 font-bold">You're in for the next Game</h2>
-  <p class="mt-2">A Game is under way. You'll be dealt in when the Host plays again.</p>
+  <section class="section">
+    <p class="eyebrow eyebrow-spot">Watching from the wings</p>
+    <h2 class="display display-md mt-1.5">You're in for the next Game</h2>
+    <p class="mt-2 text-muted">A Game is under way. You'll be dealt in when the Host plays again.</p>
+  </section>
   <% if room.vote? && room.current_meme %>
-    <%= render 'shared/countdown', deadline: room.countdown_deadline_at %>
-    <%= image_tag rails_storage_proxy_path(room.current_meme.image), alt: 'The Meme being voted on', class: 'meme-image mt-2' %>
+    <%= render 'shared/countdown', deadline: room.countdown_deadline_at, title: 'Now voting' %>
+    <%= image_tag rails_storage_proxy_path(room.current_meme.image), alt: 'The Meme being voted on', class: 'meme-image mt-5' %>
     <%= render 'games/save_link', meme: room.current_meme, filename: anonymous_meme_download_name(room.current_meme) if room.current_meme.image.attached? %>
   <% end %>
 </div>
