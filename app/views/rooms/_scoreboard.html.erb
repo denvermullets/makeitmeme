@@ -1,12 +1,12 @@
 <%# Final standings of the finished Game. Ties share a place. %>
 <%# No finished time means nothing to reveal against: leave the controller off and show everything. %>
 <% finished_at = room.current_game.finished_at %>
-<div id="scoreboard" <% if finished_at %>data-controller="reveal"
+<div id="scoreboard" class="scoreboard-wrap" <% if finished_at %>data-controller="reveal"
      data-reveal-finished-at-value="<%= finished_at.iso8601(3) %>"
      data-reveal-server-now-value="<%= Time.current.iso8601(3) %>"<% end %>>
   <section class="section">
-    <p class="eyebrow eyebrow-spot">That's a wrap</p>
-    <h2 class="display display-lg mt-1.5">Final scores.</h2>
+    <span class="chip chip-spot-outline">That's a wrap</span>
+    <h2 class="display display-lg mt-3">Final scores.</h2>
   </section>
   <div data-controller="tabs" class="mt-5">
     <div role="tablist" class="segmented">

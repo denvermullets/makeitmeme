@@ -1,7 +1,9 @@
-<%# Captioning screen. MEME-24 swaps the `hands/hand` partial for the Meme editor. %>
-<div id="captioning" data-round="<%= room.current_round_number %>">
-  <%= render 'shared/countdown', deadline: room.countdown_deadline_at, title: 'Caption it.',
-                                 eyebrow: "Round #{room.current_round_number} of #{Room::ROUNDS_PER_GAME}" %>
+<%# Captioning screen: the countdown, then the Player's Hand in the Meme editor. On desktop the editor's stage sits on
+    the left and its fields on the right, under the countdown (.split). %>
+<div id="captioning" class="split" data-round="<%= room.current_round_number %>">
+  <div class="split-head">
+    <%= render 'shared/countdown', deadline: room.countdown_deadline_at, title: 'Caption it.', round: room.current_round_number %>
+  </div>
   <%# Broadcasts leave the Hand empty; the Player's own stream fills it in. %>
-  <div class="mt-5"><%= render 'hands/hand', hand: player && room.hand_for(player), room: room %></div>
+  <div class="mt-5 lg:mt-0 lg:contents"><%= render 'hands/hand', hand: player && room.hand_for(player), room: room %></div>
 </div>

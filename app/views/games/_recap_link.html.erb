@@ -2,7 +2,7 @@
     phase broadcast. Broadcast renders have no request host, so this carries the path; share_controller.js makes it absolute. %>
 <% path = recap_path(game.recap_token) %>
 <section id="recap_link" class="section" data-controller="share" data-share-url-value="<%= path %>" data-share-title-value="Our Friday Games game">
-  <h2 class="eyebrow">Recap</h2>
+  <h2 class="label">Recap</h2>
   <div class="flex items-center gap-3 rounded-[14px] bg-raised px-4 py-3">
     <a href="<%= path %>" data-recap-url data-share-target="link" class="min-w-0 flex-1 truncate text-sm"><%= path %></a>
     <button type="button" data-action="share#share" data-share-target="button" class="shrink-0 !rounded-full">Share</button>

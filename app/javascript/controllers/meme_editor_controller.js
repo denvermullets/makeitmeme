@@ -83,7 +83,7 @@ export default class extends Controller {
     this.selected = null
     const img = this.images[this.index]
     if (img?.naturalWidth) this.stageTarget.style.setProperty('--ar', `${img.naturalWidth} / ${img.naturalHeight}`)
-    this.positionTarget.textContent = `${this.index + 1} / ${this.handValue.length}`
+    this.positionTarget.textContent = `Template ${this.index + 1} of ${this.handValue.length}`
     this.nameTarget.textContent = template.name
     this.previousButtonTarget.disabled = this.index === 0
     this.nextButtonTarget.disabled = this.index === this.handValue.length - 1
@@ -97,7 +97,7 @@ export default class extends Controller {
 
   field(n) {
     const label = document.createElement('label')
-    label.textContent = `Box ${n + 1}`
+    label.textContent = `Caption ${n + 1}`
     const input = document.createElement('input')
     input.type = 'text'
     input.maxLength = MAX_CHARS

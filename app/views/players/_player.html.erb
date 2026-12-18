@@ -1,5 +1,5 @@
 <%# One Player's card in the lobby. `viewer` is the Player whose page this is (nil on the shared stream, so the
-    "You" highlight only appears on page loads and per-Player re-renders). `joined` marks the card broadcast when
+    "You" chip only appears on page loads and per-Player re-renders). `joined` marks the card broadcast when
     the Player has just joined, so it stands out for a moment. %>
 <% host = player.room.host?(player) %>
 <% you = local_assigns[:viewer] && local_assigns[:viewer].id == player.id %>
@@ -8,10 +8,10 @@
   <div class="min-w-0">
     <div class="cast-name"><%= player.nickname %></div>
     <div class="cast-status">
-      <% if host %><span data-host-label>Host</span><% else %><span data-ready-label>Ready</span><% end %>
-      <% if you %><span data-you-label>· You</span><% end %>
-      <% if local_assigns[:joined] %><span class="cast-joined" data-joined-label>· Just joined</span><% end %>
-      <%= render 'players/away_marker', player: %>
+      <% if host %><span class="chip chip-sm chip-spot" data-host-label>Host</span><% end %>
+      <% if you %><span class="chip chip-sm chip-accent-outline" data-you-label>You</span><% end %>
+      <% if local_assigns[:joined] %><span class="chip chip-sm chip-accent-outline cast-joined" data-joined-label>Just joined</span><% end %>
+      <%= render 'players/away_marker', player: player unless host && you %>
     </div>
   </div>
   <%= render 'players/kick', player:, room: player.room, viewer: local_assigns[:viewer] unless host %>

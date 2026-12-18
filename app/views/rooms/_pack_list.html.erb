@@ -1,6 +1,6 @@
 <%# Every Pack that has dealable Templates, with its count; the Host turns each on or off. Off Packs are stored on the Room. %>
 <section id="pack_list" class="section">
-  <h2 class="eyebrow">Packs</h2>
+  <h2 class="label">Packs</h2>
   <% counts = Pack.dealable_counts %>
   <div id="packs" class="pills">
     <% Pack.alphabetical.where(id: counts.keys).each do |pack| %>
@@ -9,11 +9,11 @@
         <% if player && room.host?(player) %>
           <%= button_to toggle_room_pack_path(room.code, pack, on: on ? 0 : 1), class: 'pill', aria: { pressed: on.to_s },
                         title: on ? "#{pack.name} is on: tap to turn off" : "#{pack.name} is off: tap to turn on" do %>
-            <%= pack.name %> · <span class="pack-count"><%= counts.fetch(pack.id, 0) %></span>
+            <%= pack.name %> <span class="pack-count pill-count"><%= counts.fetch(pack.id, 0) %></span>
             <span class="sr-only"><%= on ? 'On' : 'Off' %></span>
           <% end %>
         <% else %>
-          <span class="pill" data-on="<%= on %>"><%= pack.name %> · <span class="pack-count"><%= counts.fetch(pack.id, 0) %></span>
+          <span class="pill" data-on="<%= on %>"><%= pack.name %> <span class="pack-count pill-count"><%= counts.fetch(pack.id, 0) %></span>
             <span class="sr-only"><%= on ? 'On' : 'Off' %></span></span>
         <% end %>
       </div>

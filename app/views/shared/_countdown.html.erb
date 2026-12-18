@@ -1,12 +1,21 @@
 <%# A timed screen's header and countdown bar to an absolute deadline, redrawn client-side from the deadline. Locals:
-    deadline, and optionally eyebrow (small yellow line) and title (Anton headline); the time left sits beside the
-    title in pink. %>
+    deadline; optionally round (a "Round 1 of 3" chip), meme and memes (Meme 3 of 5 as steps) and title (Anton
+    headline). The time left sits beside the title in pink. %>
 <div data-controller="countdown" data-countdown-deadline-value="<%= deadline.iso8601(3) %>"
      data-countdown-server-now-value="<%= Time.current.iso8601(3) %>" class="section">
-  <% if local_assigns[:eyebrow] %><p class="eyebrow eyebrow-spot"><%= eyebrow %></p><% end %>
+  <% if local_assigns[:round] || local_assigns[:meme] %>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <% if local_assigns[:round] %><span class="chip" data-round-chip>Round <%= round %> of <%= Room::ROUNDS_PER_GAME %></span><% end %>
+      <% if local_assigns[:meme] %>
+        <span class="steps">Meme <%= meme %> of <%= memes %>
+          <span class="steps-bar" aria-hidden="true"><% memes.times do |i| %><i <%= 'data-done' if i + 1 < meme %> <%= 'data-current' if i + 1 == meme %>></i><% end %></span>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
   <div class="phase-head">
-    <% if local_assigns[:title] %><h2 class="display display-md"><%= title %></h2><% end %>
-    <p data-countdown-target="label" class="phase-timer" aria-live="off"></p>
+    <% if local_assigns[:title] %><h2 class="display display-md lg:!text-[4.5rem]"><%= title %></h2><% end %>
+    <p data-countdown-target="label" class="phase-timer lg:!text-[3.5rem]" aria-live="off"></p>
   </div>
   <div class="phase-bar"><div data-countdown-target="bar" class="w-full"></div></div>
 </div>

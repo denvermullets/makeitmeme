@@ -1,13 +1,13 @@
 <%# Home: pick a nickname and a look, then join a Room by code or host a new one. Both buttons submit the same form;
     hosting posts to rooms_path instead and ignores the code. %>
-<main class="page">
+<main class="page home">
   <%= render 'rooms/marquee' %>
 
-  <%= form_with url: joins_path, class: 'mt-7 flex flex-col' do |f| %>
+  <%= form_with url: joins_path, class: 'home-card mt-7 flex flex-col' do |f| %>
     <%= render 'avatars/picker', f:, avatar: @avatar, nickname: @nickname, autofocus: true %>
 
     <div class="section flex flex-col gap-2.5">
-      <%= f.label :code, 'Room code', class: 'eyebrow' %>
+      <%= f.label :code, 'Room code', class: 'label label-muted' %>
       <%= f.text_field :code, value: @code, maxlength: Room::CODE_LENGTH, autocapitalize: 'characters',
                               autocomplete: 'off', spellcheck: false, placeholder: 'ABCD',
                               class: 'code-input' %>

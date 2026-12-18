@@ -1,10 +1,10 @@
 <%# The Round's results, after every Round: each Meme's score (hidden during voting), the Meme of the Round and
     the running Standings with penalties, shown first. The same for every phone, Spectators included. Ties share a place. %>
 <div id="standings" data-round="<%= room.current_round_number %>">
-  <%= render 'shared/countdown', deadline: room.phase_deadline_at, title: 'The results.',
-                                 eyebrow: "Round #{room.current_round_number} of #{Room::ROUNDS_PER_GAME}" %>
-  <section class="section">
-    <h3 class="eyebrow">Standings</h3>
+  <%= render 'shared/countdown', deadline: room.phase_deadline_at, title: 'The results.', round: room.current_round_number %>
+  <div class="results">
+  <section class="section results-standings">
+    <h3 class="heading">Standings</h3>
     <%= render 'rooms/placed_list', placings: room.current_game.placed_game_players %>
   </section>
   <% memes_of_the_round = room.memes_of_the_round.to_a %>
@@ -15,7 +15,7 @@
         <div class="maker mb-2.5">
           <%= avatar_svg maker.avatar, size: 40, label: "#{maker.nickname}'s avatar" %>
           <p class="min-w-0">
-            <span class="eyebrow block">Made by</span>
+            <span class="block text-sm text-muted">Made by</span>
             <strong class="maker-name"><%= maker.nickname %></strong>
           </p>
           <p data-meme-points class="result-points" <%= 'data-negative' if meme.points.negative? %>><%= meme.points.positive? ? "+#{meme.points}" : meme.points %></p>
@@ -35,4 +35,5 @@
       </li>
     <% end %>
   </ul>
+  </div>
 </div>

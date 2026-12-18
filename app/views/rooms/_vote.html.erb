@@ -1,11 +1,18 @@
 <%# Vote screen: the current Meme (no maker) with a countdown. The voter's buttons are Player-specific, so they
-    are blank on the shared stream and filled in over the Player's own. %>
+    are blank on the shared stream and filled in over the Player's own. On desktop the Meme sits on the left and the
+    countdown and buttons on the right (.split). %>
 <% meme = room.current_meme %>
 <% memes_in_round = meme.round.memes.where.not(position: nil).count %>
-<div id="vote" data-round="<%= room.current_round_number %>" data-position="<%= meme.position %>">
-  <%= render 'shared/countdown', deadline: room.phase_deadline_at, title: 'Rate it.',
-                                 eyebrow: "Round #{room.current_round_number} of #{Room::ROUNDS_PER_GAME} · Meme #{meme.position + 1} of #{memes_in_round}" %>
-  <%= image_tag rails_storage_proxy_path(meme.image), alt: 'The Meme to vote on', class: 'meme-image mt-5' %>
-  <%= render 'games/save_link', meme:, filename: anonymous_meme_download_name(meme) if meme.image.attached? %>
-  <%= render 'votes/controls', room: room, player: player %>
+<div id="vote" class="split" data-round="<%= room.current_round_number %>" data-position="<%= meme.position %>">
+  <div class="split-head">
+    <%= render 'shared/countdown', deadline: room.phase_deadline_at, title: 'Rate it.', round: room.current_round_number,
+                                   meme: meme.position + 1, memes: memes_in_round %>
+  </div>
+  <div class="split-main mt-5 lg:mt-0">
+    <%= image_tag rails_storage_proxy_path(meme.image), alt: 'The Meme to vote on', class: 'meme-image' %>
+    <%= render 'games/save_link', meme:, filename: anonymous_meme_download_name(meme) if meme.image.attached? %>
+  </div>
+  <div class="split-side">
+    <%= render 'votes/controls', room: room, player: player %>
+  </div>
 </div>

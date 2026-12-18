@@ -1,12 +1,12 @@
-<main class="page">
-  <header class="flex items-end justify-between gap-4">
-    <div class="min-w-0">
-      <p class="eyebrow eyebrow-spot">Room code</p>
-      <p class="display display-lg mt-1" data-room-code><%= current_room.code %></p>
-    </div>
+<header class="topbar">
+  <%= link_to root_path, class: 'wordmark', aria: { label: 'Friday Games home' } do %>Friday <span>games.</span><% end %>
+  <div class="flex items-center gap-2.5">
+    <span class="room-chip"><span class="max-sm:hidden">Room</span> <span data-room-code><%= current_room.code %></span></span>
     <%= render 'rooms/invite_link', room: current_room %>
-  </header>
+  </div>
+</header>
 
+<main class="stage">
   <%# Shared state for everyone in the Room, and a private stream that only this Player is given. %>
   <%= turbo_stream_from current_room %>
   <%= turbo_stream_from current_room, current_player %>
