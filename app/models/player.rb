@@ -89,9 +89,9 @@ class Player < ApplicationRecord
   end
 
   # Broadcasts are deltas for Players already on the Waiting page (a reload renders the full list). Order matters:
-  # the list item, then the Host's kick slot inside it, then the Start gate.
+  # the list item (flagged so it stands out for a moment), then the Host's kick slot inside it, then the Start gate.
   def broadcast_joined
-    broadcast_append_to room, target: 'players'
+    broadcast_append_to room, target: 'players', partial: 'players/player', locals: { player: self, joined: true }
     offer_kick_to_host
     room.broadcast_start_gate!
   end

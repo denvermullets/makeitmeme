@@ -86,6 +86,26 @@
     font-weight: 700;
   }
 
+  /* A Player who just joined (the broadcast list item): a brief accent flash and a "joined" tag, so the
+     others notice them arrive. Items rendered with the page or a resync do not get the class. */
+  .player-joined { border-radius: 8px; animation: player-joined-flash 2.5s ease-out; }
+  .player-joined::after {
+    content: "joined";
+    margin-left: .5rem;
+    padding: .0625rem .5rem;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: .75rem;
+    font-weight: 700;
+    animation: player-joined-tag 4s ease-out forwards;
+  }
+  @keyframes player-joined-flash {
+    from { background-color: color-mix(in srgb, var(--color-accent) 35%, transparent); }
+    to { background-color: transparent; }
+  }
+  @keyframes player-joined-tag { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
   /* A finished Meme on screen: as big as the column allows, never taller than most of the viewport.
      On phones it bleeds through the page's 1rem side padding so it uses the full screen width. */
   .meme-image {

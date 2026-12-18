@@ -1,5 +1,7 @@
+<%# `joined` marks the item broadcast when the Player has just joined, so it stands out for a moment. %>
+<% joined_class = ('player-joined' if local_assigns[:joined]) %>
 <% if player.room.host?(player) %>
-  <li id="<%= dom_id(player) %>" data-host><%= player.nickname %> (Host)<%= render 'players/away_marker', player: %></li>
+  <li id="<%= dom_id(player) %>" <%= tag.attributes(class: joined_class) %> data-host><%= player.nickname %> (Host)<%= render 'players/away_marker', player: %></li>
 <% else %>
-  <li id="<%= dom_id(player) %>"><%= player.nickname %><%= render 'players/away_marker', player: %><%= render 'players/kick', player:, room: player.room, viewer: local_assigns[:viewer] %></li>
+  <li id="<%= dom_id(player) %>" <%= tag.attributes(class: joined_class) %>><%= player.nickname %><%= render 'players/away_marker', player: %><%= render 'players/kick', player:, room: player.room, viewer: local_assigns[:viewer] %></li>
 <% end %>
