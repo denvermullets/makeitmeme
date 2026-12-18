@@ -1,6 +1,7 @@
 # The Room's one early-finish condition: a timed phase ends before its deadline once nobody present is left to
 # wait for. `finish_early_if_done!` is evaluated under the Room lock and ends the phase through the same
 # `advance!` path as the deadline, so a deadline job left behind finds a stale phase_seq and does nothing.
+# A complete vote is held for a moment first (Room::VoteEarlyClose#hold_vote!).
 # Call it after anything that could complete the condition (a submission, a Vote, a Player going Away).
 # Each phase adds its own `*_complete?` predicate to `early_finish_due?`.
 module Room::EarlyFinish
@@ -9,6 +10,7 @@ module Room::EarlyFinish
   def finish_early_if_done!
     with_lock do
       next false unless early_finish_due?
+      next hold_vote! if vote?
 
       advance!(from_seq: phase_seq)
     end
