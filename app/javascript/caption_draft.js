@@ -32,7 +32,42 @@ export function loadDraft(roundKey, templateId, boxCount, storage = defaultStora
 }
 
 export function clearDraft(roundKey, templateId, storage = defaultStorage()) {
-  try { storage.removeItem(draftKey(roundKey, templateId)) } catch { /* nothing to clear */ }
+  try {
+    storage.removeItem(draftKey(roundKey, templateId))
+    storage.removeItem(layoutKey(roundKey, templateId))
+  } catch { /* nothing to clear */ }
+}
+
+// Layout drafts: where the Player moved or resized the Template's Text Boxes, kept beside the caption draft (same
+// prefix and Round, so clearOtherDrafts sweeps them too). Only the geometry is stored; colour and font stay the
+// Template's.
+const GEOMETRY = ['x', 'y', 'w', 'h']
+export function layoutKey(roundKey, templateId) { return `${draftKey(roundKey, templateId)}:layout` }
+
+export function saveLayout(roundKey, templateId, boxes, storage = defaultStorage()) {
+  try {
+    storage.setItem(layoutKey(roundKey, templateId),
+                    JSON.stringify(boxes.map((box) => Object.fromEntries(GEOMETRY.map((key) => [key, box[key]])))))
+  } catch { /* no storage, no draft */ }
+}
+
+export function clearLayout(roundKey, templateId, storage = defaultStorage()) {
+  try { storage.removeItem(layoutKey(roundKey, templateId)) } catch { /* nothing to clear */ }
+}
+
+// The Template's boxes with any saved geometry applied. A saved layout that does not match the box count, or has a
+// value that is not a fraction, is ignored as a whole.
+export function loadLayout(roundKey, templateId, templateBoxes, storage = defaultStorage()) {
+  const fresh = () => templateBoxes.map((box) => ({ ...box }))
+  try {
+    const saved = JSON.parse(storage.getItem(layoutKey(roundKey, templateId)))
+    if (!Array.isArray(saved) || saved.length !== templateBoxes.length) return fresh()
+    const usable = saved.every((box) => GEOMETRY.every((key) => Number.isFinite(box?.[key]) && box[key] >= 0 && box[key] <= 1))
+    if (!usable) return fresh()
+    return templateBoxes.map((box, i) => ({ ...box, ...Object.fromEntries(GEOMETRY.map((key) => [key, saved[i][key]])) }))
+  } catch {
+    return fresh()
+  }
 }
 
 // Removes every draft that does not belong to this Round (earlier Rounds or Games). With no keep, removes them all.
