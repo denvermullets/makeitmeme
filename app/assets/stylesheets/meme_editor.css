@@ -6,12 +6,12 @@
 .meme-editor-stage { position: relative; aspect-ratio: var(--ar, 1); width: min(100%, calc(45dvh * (var(--ar, 1))));
   margin: 0 auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--color-line); user-select: none; -webkit-user-select: none; }
 .meme-editor-stage .tbe-box { border: 1px dashed rgba(255, 255, 255, .45); touch-action: none; }
-.meme-editor-stage .tbe-box.selected { border: 2px solid var(--color-accent); background: rgba(255, 225, 77, .08); }
+.meme-editor-stage .tbe-box.selected { border: 2px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
 .meme-editor-stage .tbe-num { display: none; }
 .meme-editor-stage .tbe-box.selected .tbe-num { display: block; }
 .meme-editor-stage .tbe-handle::after { inset: -15px; } /* 44px touch targets */
 .meme-editor-hint { margin-top: 6px; text-align: center; font-size: .75rem; color: var(--color-muted); }
-.meme-editor-reset { margin-left: 6px; padding: 2px 8px; font-size: .75rem; text-decoration: underline; }
+.meme-editor-reset { margin-left: 6px; padding: 2px 10px; border-radius: 999px; font-size: .75rem; text-decoration: underline; }
 .meme-editor-fields label.selected { color: var(--color-accent); }
 .meme-editor-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .meme-editor-nav button { padding: 10px 16px; border-radius: 999px; }
