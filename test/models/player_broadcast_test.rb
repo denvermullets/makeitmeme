@@ -15,6 +15,15 @@ class PlayerBroadcastTest < ActiveSupport::TestCase
     end
   end
 
+  test 'the appended list item is marked as just joined, so it stands out' do
+    streams = capture_turbo_stream_broadcasts(@room) do
+      Room.join(code: @room.code, nickname: 'Bob', browser_token: 'bob')
+    end
+
+    assert_equal 'append', streams.first['action']
+    assert_includes streams.first.to_html, 'player-joined'
+  end
+
   test 'a rejected join broadcasts nothing' do
     assert_no_turbo_stream_broadcasts @room do
       assert_raises(ActiveRecord::RecordInvalid) do
