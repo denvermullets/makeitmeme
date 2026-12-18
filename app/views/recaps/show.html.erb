@@ -1,6 +1,6 @@
 <%# Public Recap: static Scoreboard from the shared partial. No reveal, no Host controls, no stream subscription. %>
-<% recap_title = 'Make It Meme Recap' %>
-<% recap_description = "See the memes and final scoreboard from this game of Make It Meme on Friday Games." %>
+<% recap_title = 'Friday Games Recap' %>
+<% recap_description = "See the memes and final scoreboard from this game on Friday Games." %>
 <% content_for :title, recap_title %>
 <% content_for :head do %>
   <meta name="description" content="<%= recap_description %>">
@@ -10,7 +10,7 @@
 <% end %>
 <main id="recap" class="page page-wide">
   <header>
-    <p class="eyebrow eyebrow-spot">Make It Meme · Recap</p>
+    <p class="eyebrow eyebrow-spot">Friday Games · Recap</p>
     <h1 class="display display-lg mt-1.5">The highlights.</h1>
     <% if @game.finished_at %>
       <p class="mt-2 text-muted"><time datetime="<%= @game.finished_at.iso8601 %>"><%= @game.finished_at.utc.strftime('%B %-d, %Y') %></time></p>
