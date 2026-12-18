@@ -82,7 +82,7 @@ class StandingsScreenTest < ActionDispatch::IntegrationTest
 
     @sessions['Ada'].get room_path(@room.code)
 
-    @sessions['Ada'].assert_select '#standings h3 ~ .score-table-wrap ~ #round_results li', 3
+    @sessions['Ada'].assert_select '#standings > section ~ #round_results li', 3
   end
 
   private

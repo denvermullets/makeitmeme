@@ -1,27 +1,23 @@
-<main class="p-4 max-w-sm mx-auto">
-  <p class="text-sm text-muted uppercase tracking-widest">Friday Games</p>
-  <h1 class="text-2xl font-bold mb-4">Make It Meme</h1>
+<%# Home: pick a nickname and a look, then join a Room by code or host a new one. Both buttons submit the same form;
+    hosting posts to rooms_path instead and ignores the code. %>
+<main class="page">
+  <%= render 'rooms/marquee' %>
 
-  <% if @errors&.any? %>
-    <ul class="text-danger mb-2">
-      <% @errors.each do |message| %><li><%= message %></li><% end %>
-    </ul>
+  <%= form_with url: joins_path, class: 'mt-7 flex flex-col' do |f| %>
+    <%= render 'avatars/picker', f:, avatar: @avatar, nickname: @nickname, autofocus: true %>
+
+    <div class="section flex flex-col gap-2.5">
+      <%= f.label :code, 'Room code', class: 'eyebrow' %>
+      <%= f.text_field :code, value: @code, maxlength: Room::CODE_LENGTH, autocapitalize: 'characters',
+                              autocomplete: 'off', spellcheck: false, placeholder: 'ABCD',
+                              class: 'code-input' %>
+      <%= render 'rooms/form_errors', errors: @errors %>
+      <%= f.submit 'Join the show', class: 'btn-primary mt-1.5' %>
+      <p class="text-center text-[.9375rem] text-muted">
+        or <%= f.button 'host your own room', type: 'submit', formaction: rooms_path, class: 'btn-quiet !text-spot !font-semibold' %>
+      </p>
+    </div>
   <% end %>
 
-  <%= form_with url: rooms_path, class: "flex flex-col gap-2" do |f| %>
-    <%= f.label :nickname, "Nickname" %>
-    <%= f.text_field :nickname, value: @nickname, maxlength: Player::NICKNAME_MAX, required: true, autofocus: true, class: "border p-2" %>
-    <%= f.submit "Create a Room", class: "btn-primary" %>
-  <% end %>
-
-  <h2 class="text-xl font-bold mt-6 mb-2">Join a Room</h2>
-  <%= form_with url: joins_path, class: "flex flex-col gap-2" do |f| %>
-    <%= f.label :code, "Join code" %>
-    <%= f.text_field :code, value: @code, maxlength: Room::CODE_LENGTH, required: true, autocapitalize: "characters", autocomplete: "off", class: "border p-2 uppercase" %>
-    <%= f.label :nickname, "Nickname", for: "join_nickname" %>
-    <%= f.text_field :nickname, id: "join_nickname", value: @nickname, maxlength: Player::NICKNAME_MAX, required: true, class: "border p-2" %>
-    <%= f.submit "Join", class: "btn-primary" %>
-  <% end %>
-
-  <p class="mt-6"><%= link_to "Upload your own Template", upload_path, class: "underline" %></p>
+  <p class="mt-8 text-center text-sm"><%= link_to 'Upload your own Template', upload_path %></p>
 </main>

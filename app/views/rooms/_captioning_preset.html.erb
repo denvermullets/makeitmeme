@@ -1,15 +1,15 @@
 <%# How long Captioning lasts. The Host gets three choices; everyone else sees the current one. %>
-<div id="captioning_preset" data-preset="<%= room.captioning_preset %>">
-  <h2 class="mt-6 mb-2 font-bold">Captioning</h2>
-  <% if player && room.host?(player) %>
-    <div class="flex flex-wrap gap-2">
-      <% Room::CaptioningPreset::SECONDS.each do |preset, seconds| %>
+<section id="captioning_preset" class="section" data-preset="<%= room.captioning_preset %>">
+  <h2 class="eyebrow">Caption timer</h2>
+  <div class="segmented">
+    <% Room::CaptioningPreset::SECONDS.each do |preset, seconds| %>
+      <% current = room.captioning_preset == preset %>
+      <% if player && room.host?(player) %>
         <%= button_to "#{preset.capitalize} #{seconds}s", room_captioning_preset_path(room.code, preset:),
-                      data: { preset_option: preset },
-                      aria: { current: (room.captioning_preset == preset).to_s } %>
+                      data: { preset_option: preset }, aria: { current: current.to_s } %>
+      <% else %>
+        <span class="segmented-item" aria-current="<%= current %>"><%= preset.capitalize %> <%= seconds %>s</span>
       <% end %>
-    </div>
-  <% else %>
-    <span><%= room.captioning_preset.capitalize %> <%= room.captioning_preset_seconds %>s</span>
-  <% end %>
-</div>
+    <% end %>
+  </div>
+</section>

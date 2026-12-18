@@ -32,6 +32,21 @@ module RoomSession
     deny_player unless current_player
   end
 
+  # The look picked on the create/join form (avatar_face, avatar_hat, avatar_color params). Unknown parts fall back to
+  # the nickname's derived look. Remembered in a cookie so the form opens on it next time.
+  def avatar_from_params
+    avatar = Avatar.build(face: params[:avatar_face], hat: params[:avatar_hat], color: params[:avatar_color],
+                          seed: params[:nickname].to_s.strip)
+    cookies.permanent[:avatar] = [avatar.face, avatar.hat, avatar.color].join('.')
+    avatar
+  end
+
+  # The look the create/join form starts on: the last one this browser picked, else a random one.
+  def remembered_avatar
+    face, hat, color = cookies[:avatar].to_s.split('.')
+    face ? Avatar.build(face:, hat:, color:) : Avatar.random
+  end
+
   def deny_player = head(:unauthorized)
 
   def deny_player_with_redirect = redirect_to(root_path)

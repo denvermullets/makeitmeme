@@ -4,11 +4,14 @@
 <div id="scoreboard" <% if finished_at %>data-controller="reveal"
      data-reveal-finished-at-value="<%= finished_at.iso8601(3) %>"
      data-reveal-server-now-value="<%= Time.current.iso8601(3) %>"<% end %>>
-  <h2 class="mt-4 font-bold">Scoreboard</h2>
-  <div data-controller="tabs">
-    <div role="tablist" class="mt-2">
-      <button type="button" role="tab" data-tabs-target="tab" data-action="tabs#select" class="border p-2">Scoreboard</button>
-      <button type="button" role="tab" data-tabs-target="tab" data-reveal-target="memesTab" data-action="tabs#select" class="border p-2">Memes</button>
+  <section class="section">
+    <p class="eyebrow eyebrow-spot">That's a wrap</p>
+    <h2 class="display display-lg mt-1.5">Final scores.</h2>
+  </section>
+  <div data-controller="tabs" class="mt-5">
+    <div role="tablist" class="segmented">
+      <button type="button" role="tab" data-tabs-target="tab" data-action="tabs#select">Scoreboard</button>
+      <button type="button" role="tab" data-tabs-target="tab" data-reveal-target="memesTab" data-action="tabs#select">Memes</button>
     </div>
     <div data-tabs-target="panel">
       <%= render 'games/scoreboard', scoreboard: room.current_game.scoreboard %>
@@ -26,7 +29,8 @@
 
   <%= render 'rooms/play_again_gate', room:, player: %>
 
-  <p class="mt-4"><%= link_to 'Upload a Template', upload_path(code: room.code), class: 'underline' %></p>
-
-  <%= button_to 'Leave Room', leave_room_path(room.code), class: 'border p-2 mt-4' %>
+  <div class="mt-5 flex items-center justify-between gap-3">
+    <%= link_to 'Upload a Template', upload_path(code: room.code), class: 'font-semibold' %>
+    <%= button_to 'Leave Room', leave_room_path(room.code), class: 'btn-quiet' %>
+  </div>
 </div>

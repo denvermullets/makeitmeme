@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_10_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -70,6 +70,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_160000) do
     t.integer "buddies_left", default: 2, null: false
     t.integer "missed_votes", default: 0, null: false
     t.integer "unused_buddies", default: 0, null: false
+    t.string "avatar_face"
+    t.string "avatar_hat"
+    t.string "avatar_color"
     t.index ["game_id"], name: "index_game_players_on_game_id"
     t.index ["player_id"], name: "index_game_players_on_player_id"
   end
@@ -135,6 +138,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_10_160000) do
     t.integer "connections_count", default: 0, null: false
     t.integer "presence_token", default: 0, null: false
     t.datetime "away_at"
+    t.string "avatar_face"
+    t.string "avatar_hat"
+    t.string "avatar_color"
     t.index "room_id, lower((nickname)::text)", name: "index_players_on_room_id_and_lower_nickname", unique: true
     t.index ["room_id", "browser_token"], name: "index_players_on_room_id_and_browser_token", unique: true
     t.index ["room_id"], name: "index_players_on_room_id"

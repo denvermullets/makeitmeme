@@ -15,10 +15,15 @@
         <tr data-nickname="<%= seat.nickname %>" data-place="<%= placing.place %>">
           <td class="score-place"><%= placing.place %></td>
           <td class="score-player">
-            <div class="score-name"><%= seat.nickname %><%= render 'players/away_marker', player: seat.player if seat.player %></div>
-            <% if seat.missed_votes.positive? || seat.unused_buddies.positive? %>
-              <div class="score-notes"><%= render 'games/penalties', missed_votes: seat.missed_votes, unused_buddies: seat.unused_buddies %></div>
-            <% end %>
+            <div class="score-who">
+              <%= avatar_svg seat.avatar, size: 32, label: "#{seat.nickname}'s avatar" %>
+              <div class="min-w-0">
+                <div class="score-name"><%= seat.nickname %><%= render 'players/away_marker', player: seat.player if seat.player %></div>
+                <% if seat.missed_votes.positive? || seat.unused_buddies.positive? %>
+                  <div class="score-notes"><%= render 'games/penalties', missed_votes: seat.missed_votes, unused_buddies: seat.unused_buddies %></div>
+                <% end %>
+              </div>
+            </div>
           </td>
           <td class="score-total" data-total><%= seat.total %></td>
         </tr>
