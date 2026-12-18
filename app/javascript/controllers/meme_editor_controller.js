@@ -2,7 +2,8 @@ import { Controller } from '@hotwired/stimulus'
 import { DirectUpload } from '@rails/activestorage'
 import { drawMeme, FONT_FAMILY } from 'meme_render'
 import { msUntilZero, memeBody, failureMessage } from 'meme_submit'
-import { saveDraft, loadDraft, clearDraft, clearOtherDrafts } from 'caption_draft'
+import { saveDraft, loadDraft, clearDraft, clearOtherDrafts, saveLayout, loadLayout, clearLayout } from 'caption_draft'
+import { HANDLE_DIRS, toPx, fromPx, dragBox } from 'text_box_geometry'
 
 const MAX_CHARS = 80
 const images = {}
@@ -19,10 +20,13 @@ function loadImage(url) {
 }
 
 // The Meme editor: one Template of the Player's Hand at a time, a field per Text Box, live canvas preview.
+// Over the canvas sits one handle-box per Text Box: the Player can drag a box to move it, and drag the selected
+// box's handles to resize it. That only changes `this.boxes`, this Player's copy of the Template's boxes, which is
+// what gets drawn and baked; the Template itself never changes, and the server only ever sees the PNG and texts.
 // Submit (and the auto-submit at the client's zero) redraws without outlines, bakes the same canvas to a PNG,
 // direct-uploads it and posts the blob's signed_id with the Template id and caption texts.
 export default class extends Controller {
-  static targets = ['loading', 'body', 'canvas', 'fields', 'position', 'name', 'previousButton', 'nextButton',
+  static targets = ['loading', 'body', 'stage', 'overlay', 'resetButton', 'canvas', 'fields', 'position', 'name', 'previousButton', 'nextButton',
     'error', 'submitButton', 'submitted', 'submittedImage']
   static values = { hand: Array, submitUrl: String, directUploadUrl: String, deadline: String, serverNow: String,
     roundKey: String }
@@ -31,6 +35,8 @@ export default class extends Controller {
     this.connectedAt = Date.now()
     this.index = 0
     this.captions = []
+    this.boxes = []
+    this.selected = null
     this.images = []
     clearOtherDrafts(this.roundKeyValue)
     try {
@@ -60,6 +66,7 @@ export default class extends Controller {
     clearDraft(this.roundKeyValue, this.templateId)
     this.index = index
     this.captions = []
+    this.boxes = []
     this.show()
   }
 
@@ -72,6 +79,10 @@ export default class extends Controller {
   show() {
     const template = this.template
     if (!this.captions.length) this.captions = loadDraft(this.roundKeyValue, template.id, template.boxes.length)
+    if (!this.boxes.length) this.boxes = loadLayout(this.roundKeyValue, template.id, template.boxes)
+    this.selected = null
+    const img = this.images[this.index]
+    if (img?.naturalWidth) this.stageTarget.style.setProperty('--ar', `${img.naturalWidth} / ${img.naturalHeight}`)
     this.positionTarget.textContent = `${this.index + 1} / ${this.handValue.length}`
     this.nameTarget.textContent = template.name
     this.previousButtonTarget.disabled = this.index === 0
@@ -80,6 +91,7 @@ export default class extends Controller {
     this.fieldsTarget.querySelectorAll('input').forEach((input) => {
       input.value = this.captions[Number(input.dataset.box)] || ''
     })
+    this.renderStage()
     this.redraw()
   }
 
@@ -91,7 +103,7 @@ export default class extends Controller {
     input.maxLength = MAX_CHARS
     input.placeholder = `Caption for box ${n + 1}`
     input.dataset.box = n
-    input.dataset.action = 'input->meme-editor#input'
+    input.dataset.action = 'input->meme-editor#input focus->meme-editor#focusField'
     label.append(input)
     return label
   }
@@ -102,7 +114,114 @@ export default class extends Controller {
   }
 
   redraw({ outlines = true } = {}) {
-    drawMeme(this.canvasTarget, this.template, this.images[this.index], this.captions, { outlines })
+    drawMeme(this.canvasTarget, { ...this.template, boxes: this.boxes }, this.images[this.index], this.captions,
+             { outlines })
+  }
+
+  // ---- Moving and resizing Text Boxes ----
+  // Boxes are placed in percent of the stage, which has the image's aspect ratio, so they line up with the canvas at
+  // any display size. Elements are reused so a drag in progress keeps its element.
+  renderStage() {
+    const overlay = this.overlayTarget
+    while (overlay.children.length > this.boxes.length) overlay.lastElementChild.remove()
+    while (overlay.children.length < this.boxes.length) overlay.append(this.buildBoxElement())
+    this.boxes.forEach((box, index) => {
+      const el = overlay.children[index]
+      el.dataset.boxIndex = index
+      el.classList.toggle('selected', index === this.selected)
+      el.querySelector('.tbe-num').textContent = index + 1
+      Object.assign(el.style, {
+        left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%`,
+        transform: `rotate(${box.angle || 0}deg)`,
+      })
+    })
+    this.fieldsTarget.querySelectorAll('label').forEach((label, index) => {
+      label.classList.toggle('selected', index === this.selected)
+    })
+    this.resetButtonTarget.hidden = this.boxes.every((box, i) => this.sameGeometry(box, this.template.boxes[i]))
+  }
+
+  buildBoxElement() {
+    const el = document.createElement('div')
+    el.className = 'tbe-box'
+    el.innerHTML = '<span class="tbe-num"></span>' + Object.entries(HANDLE_DIRS).map(([name, [sx, sy]]) =>
+      `<i class="tbe-handle" data-handle="${name}" style="left:${(sx + 1) * 50}%;top:${(sy + 1) * 50}%"></i>`
+    ).join('')
+    return el
+  }
+
+  sameGeometry(a, b) {
+    return ['x', 'y', 'w', 'h'].every((key) => a[key] === b[key])
+  }
+
+  select(index) {
+    if (this.selected === index) return
+    this.selected = index
+    this.renderStage()
+  }
+
+  focusField(event) {
+    this.select(Number(event.target.dataset.box))
+  }
+
+  // Press on a handle of the selected box resizes it, anywhere else on a box moves it (and selects it), on the bare
+  // image deselects. Mouse, touch and pen all arrive as pointer events.
+  pointerDown(event) {
+    if (event.button > 0 || this.busy || this.submittedMeme) return
+    const boxEl = event.target.closest('[data-box-index]')
+    if (!boxEl) {
+      this.select(null)
+      return
+    }
+    const index = Number(boxEl.dataset.boxIndex)
+    const handleEl = event.target.closest('[data-handle]')
+    const handle = handleEl && index === this.selected ? handleEl.dataset.handle : null
+    this.select(index)
+    event.preventDefault()
+    const rect = this.stageTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    this.drag = {
+      mode: handle ? 'resize' : 'move', handle, index, rect, W: rect.width, H: rect.height, moved: false,
+      start: { x: event.clientX - rect.left, y: event.clientY - rect.top },
+      b0: toPx(this.boxes[index], rect.width, rect.height),
+    }
+    this.stageTarget.setPointerCapture(event.pointerId)
+    this.onMove = (e) => this.pointerMove(e)
+    this.onEnd = () => this.pointerEnd()
+    this.stageTarget.addEventListener('pointermove', this.onMove)
+    this.stageTarget.addEventListener('pointerup', this.onEnd)
+    this.stageTarget.addEventListener('pointercancel', this.onEnd)
+  }
+
+  pointerMove(event) {
+    const d = this.drag
+    if (!d) return
+    const dx = event.clientX - d.rect.left - d.start.x, dy = event.clientY - d.rect.top - d.start.y
+    if (Math.abs(dx) + Math.abs(dy) > 2) d.moved = true
+    if (!d.moved) return
+    const next = dragBox({ mode: d.mode, handle: d.handle, b0: d.b0, dx, dy, W: d.W, H: d.H })
+    const { x, y, w, h } = fromPx(next, d.W, d.H)
+    Object.assign(this.boxes[d.index], { x, y, w, h })
+    this.renderStage()
+    this.schedule()
+  }
+
+  pointerEnd() {
+    const d = this.drag
+    this.drag = null
+    this.stageTarget.removeEventListener('pointermove', this.onMove)
+    this.stageTarget.removeEventListener('pointerup', this.onEnd)
+    this.stageTarget.removeEventListener('pointercancel', this.onEnd)
+    if (d?.moved) saveLayout(this.roundKeyValue, this.templateId, this.boxes)
+  }
+
+  // Puts every box back where the Template has it.
+  resetLayout() {
+    clearLayout(this.roundKeyValue, this.templateId)
+    this.boxes = this.template.boxes.map((box) => ({ ...box }))
+    this.selected = null
+    this.renderStage()
+    this.redraw()
   }
 
   // At zero the Template on screen goes in as it is, blank or not, unless the Player already submitted.
@@ -119,6 +238,8 @@ export default class extends Controller {
     // Capture what is on screen now: the Player may keep editing while the upload runs.
     const { templateId, captions, boxCount } = { templateId: this.templateId, captions: [...this.captions],
                                                   boxCount: this.template.boxes.length }
+    if (this.drag) this.pointerEnd()
+    this.select(null)
     let blob
     try {
       this.redraw({ outlines: false })
