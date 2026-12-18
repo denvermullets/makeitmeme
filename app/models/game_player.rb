@@ -1,5 +1,7 @@
 # A Player's seat in one Game: a nickname snapshot and the running total. Survives the Player (ADR 0002).
 class GamePlayer < ApplicationRecord
+  include HasAvatar
+
   BUDDIES_PER_GAME = 2 # keep in step with the buddies_left column default
   # Penalties come off the voter's own total: each Meme they could vote on but did not, and each Buddy still
   # unspent once the last Meme of the Game has been voted on.

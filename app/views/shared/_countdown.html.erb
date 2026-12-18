@@ -1,6 +1,12 @@
-<%# Countdown bar to an absolute deadline. Reusable by any timed phase; redrawn client-side from the deadline. %>
+<%# A timed screen's header and countdown bar to an absolute deadline, redrawn client-side from the deadline. Locals:
+    deadline, and optionally eyebrow (small yellow line) and title (Anton headline); the time left sits beside the
+    title in pink. %>
 <div data-controller="countdown" data-countdown-deadline-value="<%= deadline.iso8601(3) %>"
-     data-countdown-server-now-value="<%= Time.current.iso8601(3) %>" class="mt-2">
-  <div class="h-2 rounded-full bg-track overflow-hidden"><div data-countdown-target="bar" class="h-2 bg-accent w-full"></div></div>
-  <p data-countdown-target="label" class="text-sm text-muted tabular-nums"></p>
+     data-countdown-server-now-value="<%= Time.current.iso8601(3) %>" class="section">
+  <% if local_assigns[:eyebrow] %><p class="eyebrow eyebrow-spot"><%= eyebrow %></p><% end %>
+  <div class="phase-head">
+    <% if local_assigns[:title] %><h2 class="display display-md"><%= title %></h2><% end %>
+    <p data-countdown-target="label" class="phase-timer" aria-live="off"></p>
+  </div>
+  <div class="phase-bar"><div data-countdown-target="bar" class="w-full"></div></div>
 </div>

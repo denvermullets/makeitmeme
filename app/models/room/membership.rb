@@ -5,24 +5,26 @@ module Room::Membership
   extend ActiveSupport::Concern
 
   # A new Player joins (caller holds the lock). A present Player's nickname is "taken".
-  def add_player(nickname:, browser_token:)
+  def add_player(nickname:, browser_token:, avatar: nil)
     nickname = nickname.to_s.strip
     reject!("Room is full (#{Room::MAX_PLAYERS} Players)") if players.count >= Room::MAX_PLAYERS
     reject!('That nickname is taken') if nickname_taken?(nickname)
 
-    players.create!(nickname:, browser_token:, joined_at: Time.current).tap { touch_activity! }
+    players.create!(nickname:, browser_token:, joined_at: Time.current, **avatar&.attributes.to_h)
+           .tap { touch_activity! }
   end
 
   # The joining browser takes over the Away Player holding this nickname (trimmed, ignoring case): the Player's
-  # browser token is rebound, so the old browser matches no Player. Everything else about the Player is untouched.
+  # browser token is rebound, so the old browser matches no Player, and the look picked on the join form, if any,
+  # replaces theirs. Everything else about the Player is untouched.
   # Once committed the Player's stream is told to reload: the old browser lands on the join form (its token matches
   # nobody now) and the new one just re-renders. Returns nil when no Away Player has the nickname (caller holds the
   # lock).
-  def take_over_away_player(nickname:, browser_token:)
+  def take_over_away_player(nickname:, browser_token:, avatar: nil)
     away = players.away.find_by('lower(nickname) = ?', nickname.to_s.strip.downcase)
     return unless away
 
-    away.update!(browser_token:)
+    away.update!(browser_token:, **avatar&.attributes.to_h)
     ActiveRecord.after_all_transactions_commit { broadcast_refresh_to self, away }
     away
   end

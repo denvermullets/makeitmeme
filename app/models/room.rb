@@ -43,10 +43,10 @@ class Room < ApplicationRecord
 
   # Room game operation: create a Room and its Host Player.
   # Raises ActiveRecord::RecordInvalid when the nickname is not acceptable.
-  def self.create_with_host(nickname:, browser_token:, codes: nil)
+  def self.create_with_host(nickname:, browser_token:, codes: nil, avatar: nil)
     transaction do
       room = insert_with_unique_code(codes || random_codes)
-      host = room.players.create!(nickname:, browser_token:, joined_at: Time.current)
+      host = room.players.create!(nickname:, browser_token:, joined_at: Time.current, **avatar&.attributes.to_h)
       room.update!(host:)
       room
     end
@@ -70,12 +70,13 @@ class Room < ApplicationRecord
   # Room game operation: join a live Room by code. A browser that already has a Player in the
   # Room gets that Player back; a nickname held by an Away Player takes that Player over.
   # Raises ActiveRecord::RecordInvalid with a clear message otherwise.
-  def self.join(code:, nickname:, browser_token:)
+  def self.join(code:, nickname:, browser_token:, avatar: nil)
     room = live_by_code(code) || new.reject!(missing_room_message(code))
 
     room.with_lock do
       room.player_for(browser_token) || begin
-        room.take_over_away_player(nickname:, browser_token:) || room.add_player(nickname:, browser_token:)
+        room.take_over_away_player(nickname:, browser_token:, avatar:) ||
+          room.add_player(nickname:, browser_token:, avatar:)
       end
     end
   end
@@ -91,13 +92,19 @@ class Room < ApplicationRecord
       reject!(START_GATE_REASON) unless enough_dealable_templates?
 
       game = games.create!
-      players.order(:id).each do |player|
-        game.game_players.create!(player:, nickname: player.nickname, buddies_left: GamePlayer::BUDDIES_PER_GAME)
-      end
+      deal_in!(game)
       enter_captioning!(game:, number: 1)
       touch_activity!
     end
     self
+  end
+
+  # Every Player in the Room gets a seat in the Game, with a copy of their nickname and look (ADR 0002).
+  def deal_in!(game)
+    players.order(:id).each do |player|
+      game.game_players.create!(player:, nickname: player.nickname, buddies_left: GamePlayer::BUDDIES_PER_GAME,
+                                **player.avatar.attributes)
+    end
   end
 
   # The Start gate: the Room needs at least MIN_DEALABLE_TEMPLATES dealable Templates.

@@ -17,15 +17,20 @@
         <tr data-nickname="<%= row.nickname %>" data-place="<%= row.place %>" data-reveal-target="row">
           <td class="score-place"><%= row.place %></td>
           <td class="score-player">
-            <div class="score-name"><%= row.nickname %></div>
-            <% if row.memes_of_the_round.positive? || row.missed_votes.positive? || row.unused_buddies.positive? %>
-              <div class="score-notes">
-                <% if row.memes_of_the_round.positive? %>
-                  <span data-meme-of-the-round class="score-badge">Meme of the Round<% if row.memes_of_the_round > 1 %> x<span data-count><%= row.memes_of_the_round %></span><% end %></span>
+            <div class="score-who">
+              <%= avatar_svg row.avatar, size: 32, label: "#{row.nickname}'s avatar" %>
+              <div class="min-w-0">
+                <div class="score-name"><%= row.nickname %></div>
+                <% if row.memes_of_the_round.positive? || row.missed_votes.positive? || row.unused_buddies.positive? %>
+                  <div class="score-notes">
+                    <% if row.memes_of_the_round.positive? %>
+                      <span data-meme-of-the-round class="score-badge">Meme of the Round<% if row.memes_of_the_round > 1 %> x<span data-count><%= row.memes_of_the_round %></span><% end %></span>
+                    <% end %>
+                    <%= render 'games/penalties', missed_votes: row.missed_votes, unused_buddies: row.unused_buddies %>
+                  </div>
                 <% end %>
-                <%= render 'games/penalties', missed_votes: row.missed_votes, unused_buddies: row.unused_buddies %>
               </div>
-            <% end %>
+            </div>
           </td>
           <td class="score-total"><%= row.total %></td>
           <% row.round_points.each do |number, pts| %>

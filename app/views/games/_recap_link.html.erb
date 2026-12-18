@@ -1,9 +1,11 @@
 <%# The Recap link of a Game with a share (or copy) control. Rendered in the Scoreboard screen, so it rides the existing
     phase broadcast. Broadcast renders have no request host, so this carries the path; share_controller.js makes it absolute. %>
 <% path = recap_path(game.recap_token) %>
-<div id="recap_link" data-controller="share" data-share-url-value="<%= path %>" data-share-title-value="Our Make It Meme game">
-  <h2 class="mt-4 font-bold">Recap</h2>
-  <a href="<%= path %>" data-recap-url data-share-target="link"><%= path %></a>
-  <button type="button" data-action="share#share" data-share-target="button" class="border p-2">Share</button>
-  <span data-share-target="status" role="status"></span>
-</div>
+<section id="recap_link" class="section" data-controller="share" data-share-url-value="<%= path %>" data-share-title-value="Our Make It Meme game">
+  <h2 class="eyebrow">Recap</h2>
+  <div class="flex items-center gap-3 rounded-[14px] bg-raised px-4 py-3">
+    <a href="<%= path %>" data-recap-url data-share-target="link" class="min-w-0 flex-1 truncate text-sm"><%= path %></a>
+    <button type="button" data-action="share#share" data-share-target="button" class="shrink-0 !rounded-full">Share</button>
+  </div>
+  <span data-share-target="status" role="status" class="mt-1 block text-sm text-muted"></span>
+</section>
