@@ -1,8 +1,10 @@
 <%# The Round's results, after every Round: each Meme's score (hidden during voting), the Meme of the Round and
-    the running Standings with penalties. The same for every phone, Spectators included. Ties share a place. %>
+    the running Standings with penalties, shown first. The same for every phone, Spectators included. Ties share a place. %>
 <div id="standings" data-round="<%= room.current_round_number %>">
   <h2 class="mt-4 font-bold">Round <%= room.current_round_number %> results</h2>
   <%= render 'shared/countdown', deadline: room.phase_deadline_at %>
+  <h3 class="mt-4 font-bold">Standings</h3>
+  <%= render 'rooms/placed_list', placings: room.current_game.placed_game_players %>
   <% memes_of_the_round = room.memes_of_the_round.to_a %>
   <ul id="round_results">
     <% room.round_results.each do |meme| %>
@@ -21,6 +23,4 @@
       </li>
     <% end %>
   </ul>
-  <h3 class="mt-4 font-bold">Standings</h3>
-  <%= render 'rooms/placed_list', placings: room.current_game.placed_game_players %>
 </div>
