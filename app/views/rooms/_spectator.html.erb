@@ -7,6 +7,6 @@
   </section>
   <% if room.vote? && room.current_meme %>
     <%= render 'shared/countdown', deadline: room.countdown_deadline_at, title: 'Now voting' %>
-    <%= image_tag rails_storage_proxy_path(room.current_meme.image), alt: 'The Meme being voted on', class: 'meme-image mt-5' %>
+    <%= image_tag rails_storage_proxy_path(room.current_meme.image), alt: 'The Meme being voted on', class: 'meme-image meme-stage mt-5' %>
   <% end %>
 </div>

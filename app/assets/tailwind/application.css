@@ -285,7 +285,7 @@
 
   /* Timed screen header: eyebrow, Anton headline and the countdown in pink, then the bar. */
   .phase-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: .375rem; }
-  .phase-timer { font-family: var(--font-display); font-size: 2.5rem; line-height: 1; color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .phase-timer { min-height: 1em; font-family: var(--font-display); font-size: 2.5rem; line-height: 1; color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .phase-bar { height: .375rem; margin-top: .875rem; border-radius: 999px; background-color: var(--color-track); overflow: hidden; }
   .phase-bar > div { height: 100%; background-color: var(--color-accent); }
 
@@ -334,6 +334,9 @@
     border: 1px solid var(--color-line);
     border-radius: 16px;
   }
+  /* The Meme under vote: a fixed-height frame that letterboxes every Meme, so the vote buttons below sit in the
+     same spot whatever the Meme's shape, and nothing jumps while the next image loads. */
+  .meme-image.meme-stage { height: clamp(12rem, 100dvh - 29rem, 40rem); max-height: none; }
 
   /* Score tables: the between-Round Standings and the final Scoreboard. */
   .score-table-wrap {
