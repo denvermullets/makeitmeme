@@ -1,0 +1,53 @@
+/* Animations for a change of a Room's screen (app/javascript/screen_transitions.js). The script marks <html> with
+   data-screen-transition = "phase" or "next-meme" while a View Transition runs. Only #screen and the Meme under vote
+   take part, so the Room code header stays still. Everything is off under prefers-reduced-motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  #screen { view-transition-name: screen; }
+  #vote .meme-image { view-transition-name: vote-meme; }
+
+  /* A new phase: the old screen sinks and fades, the new one rises in just after. */
+  ::view-transition-group(screen) { animation-duration: 360ms; }
+  ::view-transition-old(screen) { animation: 200ms ease-in both screen-out; }
+  ::view-transition-new(screen) { animation: 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both screen-in; }
+
+  /* The next Meme of a vote: the header and buttons cross-fade in place while the Meme slides across. */
+  html[data-screen-transition="next-meme"]::view-transition-old(screen) { animation: 160ms ease-out both fade-out; }
+  html[data-screen-transition="next-meme"]::view-transition-new(screen) { animation: 220ms ease-in both fade-in; }
+  html[data-screen-transition="next-meme"]::view-transition-group(vote-meme) { animation: none; }
+  html[data-screen-transition="next-meme"]::view-transition-old(vote-meme) {
+    animation: 280ms cubic-bezier(0.5, 0, 0.75, 0) both meme-out;
+  }
+  html[data-screen-transition="next-meme"]::view-transition-new(vote-meme) {
+    animation: 380ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both meme-in;
+  }
+
+  /* Browsers without View Transitions: the new screen fades up. */
+  .screen-enter { animation: 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both screen-in; }
+
+  /* Round results: the Standings rows come in one after another, then each Meme card. */
+  #standings .score-table tbody tr,
+  #round_results .result-card {
+    animation: 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both rise-in;
+  }
+  #standings .score-table tbody tr:nth-child(2) { animation-delay: 80ms; }
+  #standings .score-table tbody tr:nth-child(3) { animation-delay: 160ms; }
+  #standings .score-table tbody tr:nth-child(n + 4) { animation-delay: 240ms; }
+  #round_results .result-card { animation-delay: 300ms; }
+  #round_results .result-card:nth-child(2) { animation-delay: 420ms; }
+  #round_results .result-card:nth-child(3) { animation-delay: 540ms; }
+  #round_results .result-card:nth-child(4) { animation-delay: 660ms; }
+  #round_results .result-card:nth-child(n + 5) { animation-delay: 780ms; }
+
+  /* Scoreboard: each place pops in as the synced reveal shows it (the row stops being hidden). */
+  #scoreboard [data-reveal-target="row"]:not([hidden]) { animation: 480ms cubic-bezier(0.3, 1.4, 0.5, 1) both pop-in; }
+}
+
+@keyframes screen-out { to { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@keyframes screen-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes meme-out { to { opacity: 0; transform: translateX(-110%) rotate(-6deg); } }
+@keyframes meme-in { from { opacity: 0; transform: translateX(110%) rotate(6deg); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.9); } }
