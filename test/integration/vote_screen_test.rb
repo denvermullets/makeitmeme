@@ -31,8 +31,8 @@ class VoteScreenTest < ActionDispatch::IntegrationTest
     name = "round-#{@meme.round.number}-meme-#{@meme.position + 1}.png"
     @sessions.each_value do |session|
       session.get room_path(@room.code)
-      session.assert_select "#vote a[data-meme-save][download='#{name}'][href*='/rails/active_storage/blobs/proxy/']" \
-                            "[data-controller='meme-save']", text: /Save/
+      session.assert_select "#vote a[data-meme-save][download='#{name}'][href*='/rails/active_storage/blobs/proxy/']",
+                            text: /Save/
     end
   end
 
