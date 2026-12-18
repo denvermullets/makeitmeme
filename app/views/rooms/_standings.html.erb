@@ -16,7 +16,10 @@
           </p>
           <p data-meme-points class="result-points" <%= 'data-negative' if meme.points.negative? %>><%= meme.points.positive? ? "+#{meme.points}" : meme.points %></p>
         </div>
-        <%= image_tag rails_storage_proxy_path(meme.image), alt: "Meme by #{maker.nickname}", class: 'meme-image' if meme.image.attached? %>
+        <% if meme.image.attached? %>
+          <%= image_tag rails_storage_proxy_path(meme.image), alt: "Meme by #{maker.nickname}", class: 'meme-image' %>
+          <%= render 'games/save_link', meme:, filename: meme_download_name(meme.round, meme) %>
+        <% end %>
         <p data-meme-counts class="result-counts">
           <% if memes_of_the_round.include?(meme) %><span data-meme-badge class="badge-spot">Meme of the Round</span><% end %>
           <span><%= meme.up_count %> up</span>
