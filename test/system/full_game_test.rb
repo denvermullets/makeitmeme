@@ -66,7 +66,7 @@ class FullGameTest < ApplicationSystemTestCase
     using_session('Ada') do
       visit root_path
       find('#nickname').set('Ada')
-      click_button 'Create a Room'
+      click_button 'host your own room'
       assert_selector '[data-room-code]'
       @code = find('[data-room-code]').text
     end
@@ -80,8 +80,8 @@ class FullGameTest < ApplicationSystemTestCase
   def join_room(name)
     visit root_path
     find('#code').set(@code)
-    find('#join_nickname').set(name)
-    click_button 'Join'
+    find('#nickname').set(name)
+    click_button 'Join the show'
     assert_selector '[data-room-code]', text: @code
   end
 

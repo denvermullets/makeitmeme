@@ -1,0 +1,71 @@
+<%# A Player's avatar as inline SVG (original drawings, viewBox 0 0 100 100). Locals:
+    avatar: an Avatar. size: px. faces: / hats: the parts drawn, all but the avatar's own hidden (the look picker
+    draws every part and avatar_picker_controller.js flips them). colored: false leaves --avatar-color and
+    --avatar-hat to an ancestor (the picker sets them on its root). Any other `data:` goes on the <svg>. %>
+<% size = local_assigns.fetch(:size, 64)
+   faces = local_assigns.fetch(:faces, [avatar.face])
+   hats = local_assigns.fetch(:hats, [avatar.hat])
+   colored = local_assigns.fetch(:colored, true)
+   ink = '#15121A'
+   s = %(stroke="#{ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round").html_safe
+   style = "overflow:visible;flex-shrink:0"
+   style += ";--avatar-color:#{avatar.fill};--avatar-hat:#{avatar.hat_fill}" if colored %>
+<%= tag.svg width: size, height: size, viewBox: '0 0 100 100', class: 'avatar', style:, role: 'img',
+            aria: { label: local_assigns[:label] || 'Avatar' }, data: local_assigns.fetch(:data, {}) do %>
+  <% if hats.include?('headphones') %>
+    <g data-hat="headphones" <%= 'hidden' unless avatar.hat == 'headphones' %>><path d="M14 58 Q14 12 50 12 Q86 12 86 58" fill="none" stroke="<%= ink %>" stroke-width="6" stroke-linecap="round"/></g>
+  <% end %>
+  <circle cx="50" cy="58" r="38" fill="var(--avatar-color)" <%= s %>/>
+  <% faces.each do |face| %>
+    <g data-face="<%= face %>" <%= 'hidden' unless avatar.face == face %>>
+      <% case face
+         when 'grin' %>
+        <circle cx="37" cy="52" r="5" fill="<%= ink %>"/><circle cx="63" cy="52" r="5" fill="<%= ink %>"/>
+        <path d="M33 64 Q50 84 67 64 Z" fill="<%= ink %>" <%= s %> stroke-width="3"/>
+        <circle cx="26" cy="66" r="5" fill="#fff" opacity=".35"/><circle cx="74" cy="66" r="5" fill="#fff" opacity=".35"/>
+      <% when 'smug' %>
+        <path d="M30 51 h13 M57 51 h13" fill="none" <%= s %> stroke-width="5"/>
+        <circle cx="39" cy="55" r="3.5" fill="<%= ink %>"/><circle cx="66" cy="55" r="3.5" fill="<%= ink %>"/>
+        <path d="M38 70 Q54 76 66 64" fill="none" <%= s %>/>
+      <% when 'shock' %>
+        <circle cx="37" cy="50" r="7" fill="#fff" <%= s %> stroke-width="3"/><circle cx="63" cy="50" r="7" fill="#fff" <%= s %> stroke-width="3"/>
+        <circle cx="37" cy="50" r="2.5" fill="<%= ink %>"/><circle cx="63" cy="50" r="2.5" fill="<%= ink %>"/>
+        <ellipse cx="50" cy="72" rx="7" ry="9" fill="<%= ink %>"/>
+      <% when 'sleepy' %>
+        <path d="M30 52 Q36 58 42 52 M58 52 Q64 58 70 52" fill="none" <%= s %>/>
+        <path d="M45 70 h10" fill="none" <%= s %>/>
+      <% when 'wink' %>
+        <circle cx="37" cy="52" r="5" fill="<%= ink %>"/>
+        <path d="M57 52 Q63 46 69 52" fill="none" <%= s %>/>
+        <path d="M36 66 Q50 78 64 66" fill="none" <%= s %>/>
+        <path d="M52 72 q4 8 9 0" fill="#ff8aa8" <%= s %> stroke-width="3"/>
+      <% when 'deadpan' %>
+        <circle cx="37" cy="54" r="4" fill="<%= ink %>"/><circle cx="63" cy="54" r="4" fill="<%= ink %>"/>
+        <path d="M40 70 h20" fill="none" <%= s %>/>
+      <% end %>
+    </g>
+  <% end %>
+  <% hats.each do |hat| %>
+    <% next if hat == 'none' %>
+    <g data-hat="<%= hat %>" <%= 'hidden' unless avatar.hat == hat %>>
+      <% case hat
+         when 'cap' %>
+        <path d="M18 38 Q22 10 50 10 Q78 10 82 38 Z" fill="var(--avatar-hat)" <%= s %>/>
+        <path d="M60 37 h30 a4 4 0 0 1 0 8 h-30 Z" fill="var(--avatar-hat)" <%= s %>/>
+        <circle cx="50" cy="10" r="3" fill="<%= ink %>"/>
+      <% when 'crown' %>
+        <path d="M27 32 L30 6 L41 20 L50 2 L59 20 L70 6 L73 32 Z" fill="var(--avatar-hat)" <%= s %>/>
+      <% when 'party' %>
+        <path d="M36 26 L54 -4 L66 26 Z" fill="var(--avatar-hat)" <%= s %>/>
+        <path d="M44 14 L58 18 M40 22 L63 26" fill="none" stroke="<%= ink %>" stroke-width="3"/>
+        <circle cx="54" cy="-5" r="5" fill="#fff" <%= s %> stroke-width="3"/>
+      <% when 'beanie' %>
+        <path d="M18 36 Q20 4 50 4 Q80 4 82 36 Z" fill="var(--avatar-hat)" <%= s %>/>
+        <rect x="15" y="28" width="70" height="12" rx="6" fill="var(--avatar-hat)" <%= s %>/>
+      <% when 'headphones' %>
+        <rect x="4" y="46" width="16" height="26" rx="7" fill="var(--avatar-hat)" <%= s %>/>
+        <rect x="80" y="46" width="16" height="26" rx="7" fill="var(--avatar-hat)" <%= s %>/>
+      <% end %>
+    </g>
+  <% end %>
+<% end %>

@@ -3,7 +3,8 @@ class JoinsController < ApplicationController
 
   def create
     token = browser_token || Player.new_browser_token
-    player = Room.join(code: param(:code), nickname: param(:nickname), browser_token: token)
+    @avatar = avatar_from_params
+    player = Room.join(code: param(:code), nickname: param(:nickname), browser_token: token, avatar: @avatar)
     remember_browser_token(token)
     redirect_to room_path(player.room.code)
   rescue ActiveRecord::RecordInvalid => e

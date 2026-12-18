@@ -1,0 +1,5 @@
+<% if errors&.any? %>
+  <ul class="form-errors" role="alert">
+    <% errors.each do |message| %><li><%= message %></li><% end %>
+  </ul>
+<% end %>

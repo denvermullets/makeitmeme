@@ -1,21 +1,26 @@
 @import "tailwindcss";
 
-/* App theme: near-black with yellow accents, carried over from the MEME-5 Meme editor prototype.
-   Each token is a Tailwind utility (bg-surface, text-muted, border-line, text-accent, ...) and a CSS
-   variable (var(--color-accent)) that the plain stylesheets in app/assets/stylesheets use too. */
+/* App theme: "Late Show". Wet-asphalt black with a hot pink marquee color and the original yellow as a spotlight
+   second. Anton for headlines, Inter for everything else. Each token is a Tailwind utility (bg-surface, text-muted,
+   border-line, text-accent, ...) and a CSS variable (var(--color-accent)) that the plain stylesheets in
+   app/assets/stylesheets use too. */
 @theme {
-  --color-ink: #08070b;      /* deepest backdrop: media wells behind images */
-  --color-surface: #14121a;  /* page background */
-  --color-raised: #201d28;   /* inputs, secondary buttons, cards */
-  --color-track: #2a2633;    /* progress tracks, subtle fills */
-  --color-line: #3a3546;     /* borders */
-  --color-fg: #f3f1f7;       /* body text */
-  --color-muted: #9a95a8;    /* secondary text */
-  --color-accent: #ffe14d;   /* primary actions, focus, selection */
-  --color-on-accent: #000;   /* text on accent */
-  --color-danger: #ff4d5e;   /* errors, urgency */
+  --color-ink: #050507;      /* deepest backdrop: media wells behind images */
+  --color-surface: #0a0a0d;  /* page background */
+  --color-raised: #16161c;   /* inputs, secondary buttons, cards */
+  --color-track: #22222a;    /* progress tracks, subtle fills */
+  --color-line: #2a2a33;     /* borders */
+  --color-faint: #4a4852;    /* placeholders, empty states */
+  --color-fg: #f5f3f7;       /* body text */
+  --color-muted: #a09daa;    /* secondary text */
+  --color-accent: #ff2e7e;   /* hot pink: primary actions, focus, selection */
+  --color-on-accent: #0a0a0d;/* text on accent */
+  --color-spot: #ffe14d;     /* yellow: eyebrows, links, Buddy, the second color */
+  --color-on-spot: #0a0a0d;  /* text on spot */
+  --color-danger: #ff5a4e;   /* errors, Away, penalties */
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
 }
 
 @layer base {
@@ -31,15 +36,15 @@
 
   *, ::before, ::after, ::backdrop { border-color: var(--color-line); }
 
-  a { color: var(--color-accent); }
+  a { color: var(--color-spot); }
 
   input:not([type=checkbox], [type=radio], [type=file], [type=submit], [type=button], [type=hidden]),
   select, textarea {
     background-color: var(--color-raised);
     color: var(--color-fg);
     border: 1px solid var(--color-line);
-    border-radius: 10px;
-    padding: .5rem .75rem;
+    border-radius: 12px;
+    padding: .625rem .875rem;
     font-size: 16px; /* 16px keeps iOS from zooming on focus */
   }
   input::placeholder, textarea::placeholder { color: var(--color-muted); }
@@ -55,7 +60,7 @@
     background-color: var(--color-raised);
     color: var(--color-fg);
     border: 1px solid var(--color-line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: .5rem .875rem;
     font-weight: 600;
     cursor: pointer;
@@ -76,38 +81,257 @@
 }
 
 @layer components {
+  /* A screen's main action: a big pink marquee button set in Anton. */
   .btn-primary,
   button.btn-primary, input[type=submit].btn-primary {
+    min-height: 3.625rem;
     background-color: var(--color-accent);
     color: var(--color-on-accent);
     border-color: var(--color-accent);
-    border-radius: 12px;
-    padding: .875rem 1rem;
-    font-weight: 700;
+    border-radius: 14px;
+    padding: .75rem 1rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.375rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  button.btn-primary:not(:disabled):active, input[type=submit].btn-primary:not(:disabled):active { transform: translateY(1px); }
+
+  /* A quiet text-only button (Leave Room). */
+  .btn-quiet, button.btn-quiet {
+    background: none;
+    border: 0;
+    padding: .25rem 0;
+    color: var(--color-muted);
+    font-weight: 500;
   }
 
-  /* A Player who just joined (the broadcast list item): a brief accent flash and a "joined" tag, so the
-     others notice them arrive. Items rendered with the page or a resync do not get the class. */
-  .player-joined { border-radius: 8px; animation: player-joined-flash 2.5s ease-out; }
-  .player-joined::after {
-    content: "joined";
-    margin-left: .5rem;
-    padding: .0625rem .5rem;
-    border-radius: 999px;
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
+  /* Small uppercase label over a section ("ROOM CODE", "TONIGHT'S CAST"). The spot variant is the yellow eyebrow
+     over a headline. */
+  .eyebrow {
+    color: var(--color-muted);
     font-size: .75rem;
-    font-weight: 700;
-    animation: player-joined-tag 4s ease-out forwards;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
   }
-  @keyframes player-joined-flash {
-    from { background-color: color-mix(in srgb, var(--color-accent) 35%, transparent); }
-    to { background-color: transparent; }
-  }
-  @keyframes player-joined-tag { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+  .eyebrow-spot { color: var(--color-spot); }
 
-  /* A finished Meme on screen: as big as the column allows, never taller than most of the viewport.
-     On phones it bleeds through the page's 1rem side padding so it uses the full screen width. */
+  /* Anton headlines. */
+  .display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: .95; letter-spacing: -.01em; }
+  .display-xl { font-size: clamp(3.75rem, 19vw, 5.5rem); }
+  .display-lg { font-size: clamp(2.75rem, 14vw, 4.25rem); }
+  .display-md { font-size: 2.25rem; }
+
+  .page { width: 100%; max-width: 28rem; margin-inline: auto; padding: 1.75rem 1.25rem 2rem; }
+  .page-wide { max-width: 42rem; }
+  .section { margin-top: 1.5rem; }
+  .section > .eyebrow:first-child { display: block; margin-bottom: .625rem; }
+
+  /* Errors under a form. */
+  .form-errors { margin-top: .75rem; padding: .625rem .875rem; border-radius: 12px; color: var(--color-danger);
+                 background-color: color-mix(in srgb, var(--color-danger) 12%, transparent); font-size: .9375rem; }
+
+  /* The big code input on the home page and the code on the Room's header. */
+  .code-input, input.code-input {
+    width: 100%;
+    padding: .5rem .875rem;
+    border: 2px solid var(--color-line);
+    border-radius: 14px;
+    background-color: var(--color-raised);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 2.75rem;
+    letter-spacing: .6em;
+    text-align: center;
+    text-indent: .6em;
+    text-transform: uppercase;
+  }
+  .code-input::placeholder { color: var(--color-faint); }
+  .code-input:focus-visible { border-color: var(--color-accent); }
+
+  /* The nickname input beside the avatar: reads as the stage name. */
+  .stage-name-input, input.stage-name-input {
+    width: 100%;
+    min-width: 0;
+    padding: .25rem .625rem;
+    border: 2px solid var(--color-line);
+    border-radius: 12px;
+    background-color: var(--color-raised);
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    text-transform: uppercase;
+  }
+  .stage-name-input::placeholder { color: var(--color-faint); text-transform: uppercase; }
+
+  /* The look picker: avatar stage with a shuffle button, Face / Hat tabs, option tiles, color swatches. */
+  .avatar-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 8rem;
+    height: 8rem;
+    border: 3px solid var(--color-accent);
+    border-radius: 999px;
+    background-color: var(--color-raised);
+  }
+  .avatar-shuffle, button.avatar-shuffle {
+    position: absolute;
+    right: -.375rem;
+    bottom: -.125rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 3px solid var(--color-surface);
+    border-radius: 999px;
+    background-color: var(--color-spot);
+    color: var(--color-on-spot);
+  }
+  .look-tabs { display: flex; gap: 1.25rem; }
+  .look-tab, button.look-tab {
+    padding: 0 0 .25rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    color: var(--color-muted);
+    font-size: .875rem;
+    font-weight: 500;
+  }
+  .look-tab[aria-selected=true], button.look-tab[aria-selected=true] { color: var(--color-fg); font-weight: 700; border-color: var(--color-accent); }
+  .look-options { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+  .look-option, button.look-option {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid var(--color-line);
+    border-radius: 14px;
+    background-color: var(--color-raised);
+  }
+  .look-option[aria-pressed=true], button.look-option[aria-pressed=true] { border-color: var(--color-accent); }
+  .look-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; }
+  .look-swatch, button.look-swatch {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--swatch);
+  }
+  .look-swatch[aria-pressed=true], button.look-swatch[aria-pressed=true] { border-color: var(--color-fg); box-shadow: 0 0 0 2px var(--color-surface) inset; }
+
+  /* Lobby: one card per Player. */
+  .cast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+  .cast-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-width: 0;
+    padding: .875rem .75rem;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background-color: var(--color-raised);
+  }
+  .cast-card[data-you] { border-color: var(--color-accent); }
+  .cast-card-empty { justify-content: center; border: 1px dashed var(--color-line); background: none; color: var(--color-faint); font-size: .875rem; font-weight: 500; }
+  .cast-name { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.5rem; text-transform: uppercase; overflow-wrap: anywhere; }
+  .cast-status { display: flex; flex-wrap: wrap; gap: .25rem; font-size: .6875rem; line-height: 1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); }
+  .cast-status [data-host-label], .cast-status [data-you-label] { color: var(--color-spot); }
+  .cast-status:has(.away-marker:not(:empty)) [data-ready-label] { display: none; }
+  .away-marker { color: var(--color-danger); }
+  /* A Player who just joined (only the broadcast card): a brief pink flash and a "Just joined" tag, so everyone
+     notices them arrive. Cards rendered with the page or a resync do not get the class. */
+  .cast-card.player-joined { animation: player-joined-flash 2.5s ease-out; }
+  .cast-joined { color: var(--color-accent); animation: player-joined-tag 4s ease-out forwards; }
+  @keyframes player-joined-flash {
+    from { border-color: var(--color-accent); background-color: color-mix(in srgb, var(--color-accent) 25%, var(--color-raised)); }
+  }
+  @keyframes player-joined-tag { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+  .cast-kick, button.cast-kick { position: absolute; top: .375rem; right: .375rem; padding: .125rem .5rem; font-size: .75rem; border-radius: 999px; }
+
+  /* Segmented control (Caption timer). */
+  .segmented { display: flex; gap: .25rem; padding: .25rem; border-radius: 14px; background-color: var(--color-raised); }
+  .segmented > * { flex: 1; }
+  .segmented form { display: flex; }
+  .segmented button, .segmented-item {
+    flex: 1;
+    padding: .625rem .5rem;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--color-muted);
+    font-size: .9375rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .segmented button[aria-current=true], .segmented-item[aria-current=true], .segmented [role=tab][aria-selected=true] { background-color: var(--color-spot); color: var(--color-on-spot); }
+
+  /* Pack pills: on = pink, off = outlined. */
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pill, button.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    padding: .5rem .875rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: none;
+    color: var(--color-muted);
+    font-size: .875rem;
+    font-weight: 600;
+  }
+  .pill[data-on=true], button.pill[aria-pressed=true] { border-color: var(--color-accent); background-color: var(--color-accent); color: var(--color-on-accent); }
+  button.pill[aria-pressed=true] { color: var(--color-on-accent); }
+
+  /* Timed screen header: eyebrow, Anton headline and the countdown in pink, then the bar. */
+  .phase-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: .375rem; }
+  .phase-timer { font-family: var(--font-display); font-size: 2.5rem; line-height: 1; color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .phase-bar { height: .375rem; margin-top: .875rem; border-radius: 999px; background-color: var(--color-track); overflow: hidden; }
+  .phase-bar > div { height: 100%; background-color: var(--color-accent); }
+
+  /* Vote buttons: a 2x2 grid of big tiles. Up is pink, the Buddy (or Redux) is yellow. */
+  .vote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+  .vote-tile, button.vote-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: 5.25rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background-color: var(--color-raised);
+    color: var(--color-fg);
+    text-align: left;
+  }
+  .vote-tile-label { font-family: var(--font-display); font-size: 1.875rem; line-height: 2.125rem; text-transform: uppercase; }
+  .vote-tile-hint { font-size: .8125rem; font-weight: 500; color: var(--color-muted); }
+  button.vote-tile[value=up] { border-color: var(--color-accent); background-color: var(--color-accent); color: var(--color-on-accent); }
+  button.vote-tile[value=buddy], button.vote-tile[value=redux] { border-color: var(--color-spot); background-color: var(--color-spot); color: var(--color-on-spot); }
+  button.vote-tile[value=up] .vote-tile-hint, button.vote-tile[value=buddy] .vote-tile-hint, button.vote-tile[value=redux] .vote-tile-hint { color: inherit; opacity: .8; }
+  button.vote-tile:disabled { opacity: .3; }
+  button.vote-tile[aria-pressed=true] { opacity: 1; outline: 3px solid var(--color-fg); outline-offset: 2px; color: inherit; }
+  button.vote-tile[value=meh][aria-pressed=true], button.vote-tile[value=down][aria-pressed=true] { border-color: var(--color-fg); color: var(--color-fg); }
+
+  /* A Meme with its maker (Round results, Memes tab). */
+  .maker { display: flex; align-items: center; gap: .625rem; min-width: 0; }
+  .maker-name { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.625rem; text-transform: uppercase; overflow-wrap: anywhere; }
+  .result-card { margin-top: 1.25rem; }
+  .result-points { font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--color-accent); margin-left: auto; white-space: nowrap; }
+  .result-points[data-negative] { color: var(--color-danger); }
+  .result-counts { display: flex; flex-wrap: wrap; gap: .375rem .875rem; margin-top: .5rem; color: var(--color-muted); font-size: .875rem; }
+  .badge-spot { padding: .125rem .5rem; border-radius: 999px; background-color: var(--color-spot); color: var(--color-on-spot); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+  /* A finished Meme on screen: as big as the column allows, never taller than most of the viewport, framed like a
+     screen on the stage. */
   .meme-image {
     display: block;
     width: 100%;
@@ -115,10 +339,8 @@
     max-height: 80dvh;
     object-fit: contain;
     background-color: var(--color-ink);
-    border-radius: 10px;
-  }
-  @media (width < 40rem) {
-    .meme-image { width: calc(100% + 2rem); max-width: none; margin-inline: -1rem; border-radius: 0; }
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
   }
 
   /* Score tables: the between-Round Standings and the final Scoreboard. */
@@ -126,7 +348,7 @@
     margin-top: .5rem;
     overflow-x: auto;
     border: 1px solid var(--color-line);
-    border-radius: 12px;
+    border-radius: 16px;
     background-color: var(--color-raised);
   }
   .score-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -144,19 +366,21 @@
   .score-table td { padding: .625rem; border-top: 1px solid var(--color-line); text-align: center; vertical-align: middle; }
   .score-table th.score-player, .score-table td.score-player { text-align: left; width: 100%; }
   .score-table tbody tr:nth-child(even) { background-color: color-mix(in srgb, var(--color-surface) 35%, transparent); }
-  .score-table tr[data-place="1"] { background-color: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+  .score-table tr[data-place="1"] { background-color: color-mix(in srgb, var(--color-accent) 14%, transparent); }
   .score-table tr[data-place="1"] .score-place { color: var(--color-accent); }
-  .score-place { width: 2.5rem; font-weight: 800; font-size: 1.125rem; }
-  .score-name { font-weight: 700; overflow-wrap: anywhere; }
-  .score-total { font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
+  .score-place { width: 2.5rem; font-family: var(--font-display); font-size: 1.5rem; }
+  .score-who { display: flex; align-items: center; gap: .625rem; }
+  .score-name { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.375rem; text-transform: uppercase; overflow-wrap: anywhere; }
+  .score-name .away-marker { margin-left: .375rem; font-family: var(--font-sans); font-size: .6875rem; font-weight: 700; letter-spacing: .12em; }
+  .score-total { font-family: var(--font-display); font-size: 1.5rem; white-space: nowrap; }
   .score-round { color: var(--color-muted); white-space: nowrap; }
   .score-notes { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin-top: .25rem; font-size: .75rem; }
   .score-notes [data-missed-votes], .score-notes [data-unused-buddies] { color: var(--color-danger); }
   .score-badge {
     padding: .0625rem .5rem;
     border-radius: 999px;
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
+    background-color: var(--color-spot);
+    color: var(--color-on-spot);
     font-weight: 700;
     white-space: nowrap;
   }

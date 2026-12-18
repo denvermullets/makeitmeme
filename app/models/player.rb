@@ -1,4 +1,6 @@
 class Player < ApplicationRecord
+  include HasAvatar
+
   NICKNAME_MAX = 16
 
   AWAY_GRACE = 20.seconds

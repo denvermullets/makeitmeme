@@ -3,11 +3,14 @@ class RoomsController < ApplicationController
 
   before_action :render_ended, :require_room, :require_player, only: :show
 
-  def new; end
+  def new
+    @avatar = remembered_avatar
+  end
 
   def create
     token = browser_token || Player.new_browser_token
-    room = Room.create_with_host(nickname: params[:nickname].to_s.strip, browser_token: token)
+    @avatar = avatar_from_params
+    room = Room.create_with_host(nickname: params[:nickname].to_s.strip, browser_token: token, avatar: @avatar)
     remember_browser_token(token)
     redirect_to room_path(room.code)
   rescue ActiveRecord::RecordInvalid => e
@@ -26,5 +29,8 @@ class RoomsController < ApplicationController
   end
 
   # A browser without a seat followed the Room's shared link: ask for a nickname, then join.
-  def deny_player = render(:join)
+  def deny_player
+    @avatar = remembered_avatar
+    render(:join)
+  end
 end

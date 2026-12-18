@@ -1,23 +1,24 @@
 <div id="waiting">
-  <h2 class="mt-6 mb-2 font-bold">Players</h2>
-  <ul id="players">
-    <%= render partial: 'players/player', collection: room.players.includes(:room).order(:joined_at, :id),
-                      locals: { viewer: player } %>
-  </ul>
+  <section class="section">
+    <div class="mb-2.5 flex items-baseline justify-between">
+      <h2 class="eyebrow">Tonight's cast</h2>
+      <span class="text-xs text-muted">Up to <%= Room::MAX_PLAYERS %></span>
+    </div>
+    <ul id="players" class="cast">
+      <%= render partial: 'players/player', collection: room.players.includes(:room).order(:joined_at, :id),
+                        locals: { viewer: player } %>
+    </ul>
+  </section>
 
   <%= render 'rooms/captioning_preset', room:, player: %>
   <%= render 'rooms/pack_list', room:, player: %>
 
-  <% if errors&.any? %>
-    <ul class="text-danger mt-2">
-      <% errors.each do |message| %><li><%= message %></li><% end %>
-    </ul>
-  <% end %>
+  <%= render 'rooms/form_errors', errors: %>
 
   <%= render 'rooms/start_gate', room:, player: %>
 
-  <div class="mt-6 flex items-center justify-between gap-3">
-    <%= link_to 'Upload a Template', upload_path(code: room.code), class: 'underline' %>
-    <%= button_to 'Leave Room', leave_room_path(room.code) %>
+  <div class="mt-5 flex items-center justify-between gap-3">
+    <%= link_to 'Upload a Template', upload_path(code: room.code), class: 'font-semibold' %>
+    <%= button_to 'Leave Room', leave_room_path(room.code), class: 'btn-quiet' %>
   </div>
 </div>

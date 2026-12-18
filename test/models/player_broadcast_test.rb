@@ -21,7 +21,7 @@ class PlayerBroadcastTest < ActiveSupport::TestCase
     end
 
     assert_equal 'append', streams.first['action']
-    assert_includes streams.first.to_html, 'class="player-joined"'
+    assert_includes streams.first.to_html, 'player-joined'
   end
 
   test 'a rejected join broadcasts nothing' do
