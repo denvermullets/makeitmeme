@@ -27,8 +27,13 @@ export default class extends Controller {
       this.barTarget.style.width = `${fraction * 100}%`
     }
     if (this.hasLabelTarget) {
-      this.labelTarget.textContent = remaining > 0 ? `${Math.ceil(remaining / 1000)}s` : "Time's up"
+      this.labelTarget.textContent = remaining > 0 ? clock(Math.ceil(remaining / 1000)) : "Time's up"
     }
     if (remaining === 0) clearInterval(this.timer)
   }
+}
+
+// 75 -> "1:15", 9 -> "0:09"
+function clock(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
 }

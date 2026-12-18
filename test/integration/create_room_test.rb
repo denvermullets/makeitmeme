@@ -59,4 +59,17 @@ class CreateRoomTest < ActionDispatch::IntegrationTest
     get room_path('ZZZZ')
     assert_response :not_found
   end
+
+  test 'the look picked on the form is saved, shown in the cast and remembered for next time' do
+    post rooms_path, params: { nickname: 'Ada', avatar_face: 'wink', avatar_hat: 'crown', avatar_color: 'green' }
+    host = Room.last.host
+
+    assert_equal Avatar.new(face: 'wink', hat: 'crown', color: 'green'), host.avatar
+    follow_redirect!
+    assert_select "##{ActionView::RecordIdentifier.dom_id(host)} svg [data-face='wink']"
+
+    get root_path
+    assert_select "input[name='avatar_face'][value='wink']"
+    assert_select "input[name='avatar_color'][value='green']"
+  end
 end
