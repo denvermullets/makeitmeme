@@ -1,0 +1,62 @@
+<%# The look picker on the create and join forms: the avatar on stage with a shuffle button and the nickname beside it,
+    then Face / Hat tiles and color swatches. Locals: f (the form builder), avatar (the look it opens on), nickname,
+    autofocus. The picked parts go in as avatar_face, avatar_hat and avatar_color. %>
+<div class="look" data-controller="avatar-picker"
+     style="--avatar-color:<%= avatar.fill %>;--avatar-hat:<%= avatar.hat_fill %>">
+  <%= hidden_field_tag :avatar_face, avatar.face, id: nil, data: { avatar_picker_target: 'face' } %>
+  <%= hidden_field_tag :avatar_hat, avatar.hat, id: nil, data: { avatar_picker_target: 'hat' } %>
+  <%= hidden_field_tag :avatar_color, avatar.color, id: nil, data: { avatar_picker_target: 'color' } %>
+
+  <div class="flex items-center gap-[1.125rem]">
+    <div class="avatar-stage">
+      <%= avatar_svg avatar, size: 92, faces: Avatar::FACES, hats: Avatar::HATS, colored: false, label: 'Your avatar',
+                             data: { live_face: true, live_hat: true } %>
+      <button type="button" class="avatar-shuffle" data-action="avatar-picker#shuffle" aria-label="Shuffle your look" title="Shuffle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+        </svg>
+      </button>
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+      <%= f.label :nickname, 'Your stage name', for: local_assigns[:nickname_id] || 'nickname', class: 'eyebrow' %>
+      <%= f.text_field :nickname, id: local_assigns[:nickname_id] || 'nickname', value: nickname,
+                                  maxlength: Player::NICKNAME_MAX, required: true, autofocus: local_assigns[:autofocus],
+                                  autocomplete: 'nickname', placeholder: 'Nickname', class: 'stage-name-input' %>
+      <p class="text-sm text-muted">Shuffle, or pick below</p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col gap-3">
+    <div class="look-tabs" role="tablist">
+      <button type="button" role="tab" class="look-tab" aria-selected="true" data-avatar-picker-target="tab"
+              data-action="avatar-picker#showTab" data-panel="face">Face</button>
+      <button type="button" role="tab" class="look-tab" aria-selected="false" data-avatar-picker-target="tab"
+              data-action="avatar-picker#showTab" data-panel="hat">Hat</button>
+    </div>
+    <div class="look-options" role="tabpanel" data-avatar-picker-target="panel" data-panel="face">
+      <% Avatar::FACES.each do |face| %>
+        <button type="button" class="look-option" data-action="avatar-picker#pick" data-part="face" data-value="<%= face %>"
+                aria-pressed="<%= avatar.face == face %>" aria-label="<%= face.capitalize %> face">
+          <%= avatar_svg avatar.with(face:), size: 38, hats: [], colored: false %>
+        </button>
+      <% end %>
+    </div>
+    <div class="look-options" role="tabpanel" data-avatar-picker-target="panel" data-panel="hat" hidden>
+      <% Avatar::HATS.each do |hat| %>
+        <button type="button" class="look-option" data-action="avatar-picker#pick" data-part="hat" data-value="<%= hat %>"
+                aria-pressed="<%= avatar.hat == hat %>" aria-label="<%= hat == 'none' ? 'No hat' : hat.capitalize %>">
+          <%= avatar_svg avatar.with(hat:), size: 38, faces: Avatar::FACES, hats: [hat], colored: false,
+                                            data: { live_face: true } %>
+        </button>
+      <% end %>
+    </div>
+    <div class="look-swatches">
+      <% Avatar::COLORS.each do |name, (fill, hat_fill)| %>
+        <button type="button" class="look-swatch" style="--swatch:<%= fill %>" data-action="avatar-picker#pickColor"
+                data-value="<%= name %>" data-fill="<%= fill %>" data-hat-fill="<%= hat_fill %>"
+                aria-pressed="<%= avatar.color == name %>" aria-label="<%= name.capitalize %>"></button>
+      <% end %>
+    </div>
+  </div>
+</div>
