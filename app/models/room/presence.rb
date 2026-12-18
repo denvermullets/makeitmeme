@@ -27,13 +27,18 @@ module Room::Presence
   # Call after commit when presence or membership changed: re-sends each Player's gate (Start while Waiting, Play again
   # on the Scoreboard).
   def broadcast_start_gate!
-    gate = if waiting? then %w[start_gate rooms/start_gate]
-           elsif scoreboard? then %w[play_again_gate rooms/play_again_gate]
-           end
+    gate = start_gate
     return unless gate
 
     players.each do |player|
       broadcast_replace_to self, player, target: gate.first, partial: gate.last, locals: { room: self, player: }
+    end
+  end
+
+  # The gate on screen in this phase, as [target, partial], or nil when no gate is shown.
+  def start_gate
+    if waiting? then %w[start_gate rooms/start_gate]
+    elsif scoreboard? then %w[play_again_gate rooms/play_again_gate]
     end
   end
 end

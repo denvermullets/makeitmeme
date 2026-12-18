@@ -27,6 +27,15 @@ class VoteScreenTest < ActionDispatch::IntegrationTest
     @sessions[@voter].assert_select '#vote', text: /#{@maker}/, count: 0
   end
 
+  test 'every phone can save the Meme under vote, with a file name that never names the maker' do
+    name = "round-#{@meme.round.number}-meme-#{@meme.position + 1}.png"
+    @sessions.each_value do |session|
+      session.get room_path(@room.code)
+      session.assert_select "#vote a[data-meme-save][download='#{name}'][href*='/rails/active_storage/blobs/proxy/']",
+                            text: /Save/
+    end
+  end
+
   test 'a voter sees up, meh and down buttons' do
     @sessions[@voter].get room_path(@room.code)
     %w[up meh down].each do |kind|

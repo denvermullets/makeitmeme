@@ -1,8 +1,12 @@
 <%# The Round's results, after every Round: each Meme's score (hidden during voting), the Meme of the Round and
-    the running Standings with penalties. The same for every phone, Spectators included. Ties share a place. %>
+    the running Standings with penalties, shown first. The same for every phone, Spectators included. Ties share a place. %>
 <div id="standings" data-round="<%= room.current_round_number %>">
   <%= render 'shared/countdown', deadline: room.phase_deadline_at, title: 'The results.',
                                  eyebrow: "Round #{room.current_round_number} of #{Room::ROUNDS_PER_GAME}" %>
+  <section class="section">
+    <h3 class="eyebrow">Standings</h3>
+    <%= render 'rooms/placed_list', placings: room.current_game.placed_game_players %>
+  </section>
   <% memes_of_the_round = room.memes_of_the_round.to_a %>
   <ul id="round_results">
     <% room.round_results.each do |meme| %>
@@ -16,7 +20,10 @@
           </p>
           <p data-meme-points class="result-points" <%= 'data-negative' if meme.points.negative? %>><%= meme.points.positive? ? "+#{meme.points}" : meme.points %></p>
         </div>
-        <%= image_tag rails_storage_proxy_path(meme.image), alt: "Meme by #{maker.nickname}", class: 'meme-image' if meme.image.attached? %>
+        <% if meme.image.attached? %>
+          <%= image_tag rails_storage_proxy_path(meme.image), alt: "Meme by #{maker.nickname}", class: 'meme-image' %>
+          <%= render 'games/save_link', meme:, filename: meme_download_name(meme.round, meme) %>
+        <% end %>
         <p data-meme-counts class="result-counts">
           <% if memes_of_the_round.include?(meme) %><span data-meme-badge class="badge-spot">Meme of the Round</span><% end %>
           <span><%= meme.up_count %> up</span>
@@ -28,8 +35,4 @@
       </li>
     <% end %>
   </ul>
-  <section class="section">
-    <h3 class="eyebrow">Standings</h3>
-    <%= render 'rooms/placed_list', placings: room.current_game.placed_game_players %>
-  </section>
 </div>

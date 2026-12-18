@@ -24,6 +24,13 @@ class RoundResultsScreenTest < ActionDispatch::IntegrationTest
 
   def entry(meme = @meme) = "#round_results li[data-meme-id='#{meme.id}']"
 
+  test 'each Meme on the results can be saved, named by Round and maker' do
+    name = "round-#{@meme.round.number}-#{@maker.parameterize}.png"
+    @sessions['Ada'].get room_path(@room.code)
+    @sessions['Ada'].assert_select "#{entry} a[data-meme-save][download='#{name}']",
+                                   text: /Save/
+  end
+
   test 'after the last vote of the Round the results stay up for 20s' do
     assert @room.reload.standings?
     assert_in_delta 20, @room.phase_deadline_at - @room.updated_at, 0.5

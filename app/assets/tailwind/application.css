@@ -247,6 +247,14 @@
   .cast-status [data-host-label], .cast-status [data-you-label] { color: var(--color-spot); }
   .cast-status:has(.away-marker:not(:empty)) [data-ready-label] { display: none; }
   .away-marker { color: var(--color-danger); }
+  /* A Player who just joined (only the broadcast card): a brief pink flash and a "Just joined" tag, so everyone
+     notices them arrive. Cards rendered with the page or a resync do not get the class. */
+  .cast-card.player-joined { animation: player-joined-flash 2.5s ease-out; }
+  .cast-joined { color: var(--color-accent); animation: player-joined-tag 4s ease-out forwards; }
+  @keyframes player-joined-flash {
+    from { border-color: var(--color-accent); background-color: color-mix(in srgb, var(--color-accent) 25%, var(--color-raised)); }
+  }
+  @keyframes player-joined-tag { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
   .cast-kick, button.cast-kick { position: absolute; top: .375rem; right: .375rem; padding: .125rem .5rem; font-size: .75rem; border-radius: 999px; }
 
   /* Segmented control (Caption timer). */

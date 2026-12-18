@@ -4,11 +4,17 @@ require 'test_helper'
 # voter who cast nothing; the last vote of the Game also charges every unspent Buddy. Nothing is shown until the
 # Round's results.
 class RoomScoringTest < ActiveSupport::TestCase
+  # These tests are about scoring, so a complete vote cuts straight to the next Meme; the hold after the last Vote
+  # has its own tests (RoomVoteEarlyCloseTest).
   setup do
+    @original_vote_hold = Room.vote_hold
+    Room.vote_hold = 0
     @room = room_with_players
     seed_templates(30)
     @room.start(by: @room.player_for('ada'))
   end
+
+  teardown { Room.vote_hold = @original_vote_hold }
 
   # Votes per Round by maker: the other two Players in order (nil = no Vote cast).
   SCRIPT = [

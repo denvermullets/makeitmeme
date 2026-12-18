@@ -1,5 +1,5 @@
 <%# The phase-specific screen. Broadcasts replace #screen as a whole; `player` is nil there. %>
-<div id="screen">
+<div id="screen" data-phase="<%= room.phase %>">
   <% if player && (room.captioning? || room.vote?) && room.spectator?(player) %>
     <%= render 'rooms/spectator', room: room %>
   <% elsif room.captioning? %>
