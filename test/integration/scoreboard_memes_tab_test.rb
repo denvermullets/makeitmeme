@@ -74,13 +74,21 @@ class ScoreboardMemesTabTest < ActionDispatch::IntegrationTest
     @bob.assert_select '#memes_by_round li[data-nickname="Bob"] img'
   end
 
+  test 'the save link is a plain download, never the share sheet' do
+    make_meme(@rounds[1], 'Ada', position: 0, points: 1)
+
+    @bob.get room_path(@room.code)
+
+    @bob.assert_select '#memes_by_round a[data-meme-save][download]'
+    @bob.assert_select '#memes_by_round a[data-meme-save][data-controller]', false
+  end
+
   test 'each Meme has a save link to its PNG with a Round and nickname download file name' do
     make_meme(@rounds[1], 'Ada', position: 0, points: 1)
 
     @bob.get room_path(@room.code)
 
-    link = 'a[data-meme-save][download="round-2-ada.png"][href*="/rails/active_storage/blobs/proxy/"]' \
-           '[data-controller="meme-save"][data-action="click->meme-save#save"]'
+    link = 'a[data-meme-save][download="round-2-ada.png"][href*="/rails/active_storage/blobs/proxy/"]'
     @bob.assert_select "#memes_by_round li[data-nickname=\"Ada\"] #{link}", text: /Save/
   end
 
