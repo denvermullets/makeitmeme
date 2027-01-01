@@ -2,7 +2,7 @@ source "https://rubygems.org"
 
 gem "active_storage_db"
 gem "bootsnap", require: false
-gem "image_processing", "~> 2.3.1"
+gem "image_processing", "~> 2.3.4"
 gem "importmap-rails"
 gem "pg", "~> 1.7.1"
 gem "propshaft"
